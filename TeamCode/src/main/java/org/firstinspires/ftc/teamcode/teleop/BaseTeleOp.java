@@ -26,7 +26,7 @@ public class BaseTeleOp extends BotOpMode {
     public static double maxSotmGoalRate = 15;
 
     private boolean sotmEnabled = true;
-    private boolean autoShootEnabled = true;
+    private boolean autoShootEnabled = false;
 
     private int resetState = 0;
 

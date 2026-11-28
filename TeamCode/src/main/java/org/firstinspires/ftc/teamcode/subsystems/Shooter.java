@@ -37,16 +37,17 @@ public class Shooter {
     public static double MAX_DISTANCE = 52;
 
     public static double SOTM_GAIN = 2.5;
+    public static int interpolationOffset = -55;//interpolation is final :(
 
     private static final InterpLUT VELOCITY_LOOKUP_TABLE = new InterpLUT()
-            .add(MIN_DISTANCE, 3100)
-            .add(34, 3130)
-            .add(37, 3130)
-            .add(40, 3145)
-            .add(43, 3145)
-            .add(46, 3145)
-            .add(49, 3260)
-            .add(MAX_DISTANCE, 3270)
+            .add(MIN_DISTANCE, 3130)
+            .add(34, 3160)
+            .add(37, 3160)
+            .add(40, 3175)
+            .add(43, 3175)
+            .add(46, 3200)
+            .add(49, 3275)
+            .add(MAX_DISTANCE, 3290)
             .createLUT();
 
     private static final InterpLUT FLIGHT_TIME_LOOKUP_TABLE = new InterpLUT()
@@ -127,7 +128,7 @@ public class Shooter {
             return manualVelocity;
         }
 
-        return VELOCITY_LOOKUP_TABLE.get(turret.getDistanceToGoal())
+        return interpolationOffset + VELOCITY_LOOKUP_TABLE.get(turret.getDistanceToGoal())
                 + SOTM_GAIN * turret.getDistanceToGoalRate();
     }
 
@@ -222,11 +223,12 @@ public class Shooter {
 
     public Command shootPollen(double shootTime) {
         return conditional(() -> !turret.isOutOfRange(), sequential(
+                Commands.instant(intake::openGate),
+                Commands.waitMs(100),
                 Commands.instant(() -> inShootingCommand = true),
                 Commands.instant(intake::intakeFull),
                 Commands.instant(this::enable),
                 Commands.waitUntil(this::inTolerance),
-                Commands.instant(intake::openGate),
                 Commands.waitMs(shootTime),
                 Commands.instant(intake::closeGate),
                 Commands.instant(intake::store),
