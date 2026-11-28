@@ -109,7 +109,7 @@ public class Turret {
         Vector2D shooterVelocity = fieldVelocity.plus(shooterOffset.perpendicularLeft().times(robotVelocity.omega));
 
         double range = delta.magnitude();
-        distanceToGoalRate = range > 1e-9 ? -delta.dot(shooterVelocity) / delta.magnitude() : 0;
+        distanceToGoalRate = range > 1e-9 ? -delta.dot(shooterVelocity) / range: 0;
 
         if (velocityCompensation && fieldVelocity.magnitude() > 1e-9) {
             delta = applyVelocityCompensation(fieldVelocity, delta);
