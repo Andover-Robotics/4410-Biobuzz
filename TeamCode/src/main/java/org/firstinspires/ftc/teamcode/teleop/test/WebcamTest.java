@@ -1,0 +1,66 @@
+package org.firstinspires.ftc.teamcode.teleop.test;
+
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.seattlesolvers.solverslib.gamepad.GamepadEx;
+import com.seattlesolvers.solverslib.gamepad.GamepadKeys.Button;
+
+import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.teamcode.subsystems.sensors.Webcam;
+import org.firstinspires.ftc.vision.VisionPortal;
+import org.firstinspires.ftc.vision.apriltag.AprilTagLibrary;
+import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
+
+@TeleOp(name = "Webcam Test", group = "Test")
+public class WebcamTest extends OpMode {
+    private GamepadEx gamepad1;
+    private Webcam webcam;
+    private VisionPortal visionPortal;
+
+    @Override
+    public void init() {
+        gamepad1 = new GamepadEx(super.gamepad1);
+        telemetry = new MultipleTelemetry(
+                telemetry,
+                FtcDashboard.getInstance().getTelemetry());
+
+        // An empty library exposes each hive tag's image center as a single detection.
+        AprilTagProcessor aprilTagProcessor = new AprilTagProcessor.Builder()
+                .setTagLibrary(new AprilTagLibrary.Builder().build())
+                .build();
+        visionPortal = VisionPortal.easyCreateWithDefaults(
+                hardwareMap.get(WebcamName.class, "Webcam 1"), aprilTagProcessor);
+
+        webcam = new Webcam(telemetry, aprilTagProcessor);
+    }
+
+    @Override
+    public void loop() {
+        gamepad1.readButtons();
+        if (gamepad1.wasJustPressed(Button.A)) {
+            webcam.reset();
+        }
+
+        webcam.periodic();
+
+        if (webcam.isTipping()) {
+            gamepad1.gamepad.rumble(100);
+        }
+
+        webcam.updateTelemetry();
+        telemetry.addData("Webcam test/Camera state", visionPortal.getCameraState());
+        telemetry.addData("Webcam test/Tip speed threshold",
+                Webcam.tipVelocityTolerance);
+        telemetry.addData("Webcam test/Hive up speed threshold",
+                Webcam.hiveUpVelocityTolerance);
+        telemetry.addData("Webcam test/Reset", "Gamepad 1 A");
+        telemetry.update();
+    }
+
+    @Override
+    public void stop() {
+        visionPortal.close();
+    }
+}
