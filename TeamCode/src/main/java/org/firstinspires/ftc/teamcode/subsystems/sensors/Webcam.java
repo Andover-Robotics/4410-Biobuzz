@@ -89,15 +89,18 @@ public class Webcam {
         }
 
         AprilTagSingleDetection tag = findTag(detections);
+
         if (tag != null && previousTag != null) {
             if (tag.frameAcquisitionNanoTime <= previousTag.frameAcquisitionNanoTime) {
                 return;
             }
         }
+
         if (tag != null && previousTag != null && tag.id == previousTag.id) {
-            double elapsedTime = (tag.frameAcquisitionNanoTime - previousTag.frameAcquisitionNanoTime) * 1e-9;
+            double deltaTime = (tag.frameAcquisitionNanoTime - previousTag.frameAcquisitionNanoTime)
+                    * 1e-9;
             centerSpeed = Math.hypot(tag.center.x - previousTag.center.x,
-                    tag.center.y - previousTag.center.y) / elapsedTime;
+                    tag.center.y - previousTag.center.y) / deltaTime;
         } else {
             centerSpeed = Double.NaN;
         }

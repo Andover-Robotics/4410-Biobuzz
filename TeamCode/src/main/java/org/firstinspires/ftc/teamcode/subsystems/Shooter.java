@@ -33,26 +33,24 @@ public class Shooter {
 
     public static double[] shootTimes = {60, 135, 200, 500};
 
-    public static double MIN_DISTANCE = 32;
-    public static double MAX_DISTANCE = 52;
+    public static double minDistance = 37;
+    public static double maxDistance = 52;
 
-    public static double SOTM_GAIN = 2.5;
-    public static int interpolationOffset = -55;//interpolation is final :(
+    public static double sotmGain = 2.5;
+    public static int interpolationOffset = 0;
 
     private static final InterpLUT VELOCITY_LOOKUP_TABLE = new InterpLUT()
-            .add(MIN_DISTANCE, 3130)
-            .add(34, 3160)
-            .add(37, 3160)
-            .add(40, 3175)
-            .add(43, 3175)
-            .add(46, 3200)
-            .add(49, 3275)
-            .add(MAX_DISTANCE, 3290)
+            .add(minDistance, 3025)
+            .add(40, 3050)
+            .add(43, 3075)
+            .add(46, 3100)
+            .add(49, 3125)
+            .add(maxDistance, 3250)
             .createLUT();
 
     private static final InterpLUT FLIGHT_TIME_LOOKUP_TABLE = new InterpLUT()
-            .add(MIN_DISTANCE, 0.75)
-            .add(MAX_DISTANCE, 0.75)
+            .add(minDistance, 0.75)
+            .add(maxDistance, 0.75)
             .createLUT();
 
     private final Telemetry telemetry;
@@ -129,7 +127,7 @@ public class Shooter {
         }
 
         return interpolationOffset + VELOCITY_LOOKUP_TABLE.get(turret.getDistanceToGoal())
-                + SOTM_GAIN * turret.getDistanceToGoalRate();
+                + sotmGain * turret.getDistanceToGoalRate();
     }
 
     private void updateMotorData() {

@@ -28,7 +28,7 @@ public class Turret {
     public static double lowLimitDegrees = 5;
     public static double highLimitDegrees = 310;
 
-    public static double minDistance = 10;
+    public static double minDistance = 20;
 
     public static double[] angles = new double[] {0, 90};
     public static double[] servoPositions = new double[] {0.01, 0.285};
@@ -75,7 +75,7 @@ public class Turret {
         outOfRange = outOfRange
                 || (Math.abs(Math.IEEEremainder(requestedPositionDegrees - targetPositionDegrees, 360.0)) > 1e-6)
                 || (servoPosition < 0 || servoPosition > 1)
-                || (distanceToGoal < Shooter.MIN_DISTANCE || distanceToGoal > Shooter.MAX_DISTANCE);
+                || (distanceToGoal < Shooter.minDistance || distanceToGoal > Shooter.maxDistance);
 
         if (distanceToGoal > minDistance) {
             servo1.set(servoPosition);
@@ -106,7 +106,7 @@ public class Turret {
         Vector2D shooterOffset = Vector2D.cartesian(shooterOffsetX, shooterOffsetY)
                 .rotate(robotPose.heading());
 
-        aimPoint = getAimPoint(robotPose.y()).toVector2D();
+        aimPoint = getAimPoint(robotPose.x(), robotPose.y()).toVector2D();
         Vector2D delta = aimPoint.minus(robotPosition.plus(shooterOffset));
 
         Vector2D fieldVelocity = robotVelocity.toVector2D();
@@ -128,8 +128,12 @@ public class Turret {
         return Math.toDegrees(Angle.normalizeSigned(targetRadians));
     }
 
-    private Pose getAimPoint(double y) {
+    private Pose getAimPoint(double x, double y) {
         if (y > HALF_FIELD - 24 && y < HALF_FIELD + 24) {
+            outOfRange = true;
+        }
+
+        if (x < 24 || x > 141.5 - 24) {
             outOfRange = true;
         }
 

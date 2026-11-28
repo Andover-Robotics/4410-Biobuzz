@@ -12,10 +12,14 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.subsystems.sensors.Webcam;
+import org.firstinspires.ftc.vision.VisionPortal;
+import org.firstinspires.ftc.vision.apriltag.AprilTagLibrary;
+import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
-import java.util.Optional;
 
 public class Bot {
     public final HardwareMap hardwareMap;
@@ -28,6 +32,9 @@ public class Bot {
     public final RampSensors rampSensors;
     public final Turret turret;
     public final Shooter shooter;
+    public Webcam webcam;
+
+    private VisionPortal visionPortal;
     public static Pose storedPose = new Pose(0, 0, 0);
 
     public enum AllianceColor {
@@ -91,6 +98,27 @@ public class Bot {
                 voltageSensor,
                 intake,
                 turret);
+    }
+
+    public void initWebcam() {
+        if (visionPortal != null) {
+            return;
+        }
+
+        AprilTagProcessor processor = new AprilTagProcessor.Builder()
+                .setTagLibrary(new AprilTagLibrary.Builder().build())
+                .build();
+        visionPortal = VisionPortal.easyCreateWithDefaults(
+                hardwareMap.get(WebcamName.class, "Webcam 1"), processor);
+        webcam = new Webcam(telemetry, processor);
+    }
+
+    public void closeWebcam() {
+        if (visionPortal != null) {
+            visionPortal.close();
+            visionPortal = null;
+            webcam = null;
+        }
     }
 
     public void schedulePeriodic() {

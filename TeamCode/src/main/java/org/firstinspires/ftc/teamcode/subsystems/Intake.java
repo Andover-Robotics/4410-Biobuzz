@@ -11,6 +11,7 @@ import org.firstinspires.ftc.teamcode.util.BooleanDebouncer;
 @Config
 public class Intake {
     public static double inPower = 1;
+    public static double inTransferPower = 1;
     public static double outPower = -0.5;
     public static double midInPower = 0.5;
     public static double storePower = 0.1;
@@ -144,12 +145,12 @@ public class Intake {
         switch (state) {
             case INTAKE_FULL:
                 topMotor.set(inPower);
-                bottomMotor.set(inPower);
+                bottomMotor.set(inTransferPower);
                 break;
             case INTAKE:
                 topMotor.set(isTopFull ? midInPower :
                         isTopMoreThanFull ? storePower : inPower);
-                bottomMotor.set(isBottomFull ? storePower : inPower);
+                bottomMotor.set(isBottomFull ? storePower : inTransferPower);
                 break;
             case OUTTAKE:
                 topMotor.set(outPower);
