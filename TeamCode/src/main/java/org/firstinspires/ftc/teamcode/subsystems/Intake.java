@@ -16,11 +16,11 @@ public class Intake {
     public static double midInPower = 0.5;
     public static double storePower = 0.1;
 
-    public static double gateOpenPosition = 0.9200;
+    public static double gateOpenPosition = 0.9300;
     public static double gateClosedPosition = 0.7500;
 
     public static double wxyzUpPosition = 0.7500;
-    public static double wxyzDownPosition = 0.0400;
+    public static double wxyzDownPosition = 0.0200;
 
     public static double inStallTimeMs = 200;
 

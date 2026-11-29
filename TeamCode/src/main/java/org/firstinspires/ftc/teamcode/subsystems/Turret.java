@@ -15,7 +15,7 @@ public class Turret {
     private static final double HALF_FIELD = 141.5 / 2;
 
     public static Pose frontTargetPoseRed = new Pose(HALF_FIELD - 12, HALF_FIELD + 12);
-    public static Pose backTargetPoseRed = new Pose(HALF_FIELD - 12, HALF_FIELD - 12);
+    public static Pose backTargetPoseRed = new Pose(HALF_FIELD - 9.5, HALF_FIELD - 12);
 
     public static Pose frontTargetPoseBlue = new Pose(HALF_FIELD + 12, HALF_FIELD + 12);
     public static Pose backTargetPoseBlue = new Pose(HALF_FIELD + 12, HALF_FIELD - 12);

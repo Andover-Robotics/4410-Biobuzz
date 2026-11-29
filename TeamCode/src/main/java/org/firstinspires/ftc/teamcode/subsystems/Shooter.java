@@ -31,13 +31,13 @@ public class Shooter {
     public static boolean manual = false;
     public static double manualVelocity = 0;
 
-    public static double[] shootTimes = {60, 135, 200, 500};
+    public static double[] shootTimes = {60, 135, 200, 600};
 
     public static double minDistance = 37;
     public static double maxDistance = 52;
 
     public static double sotmGain = 2.5;
-    public static int interpolationOffset = 0;
+    public static int interpolationOffset = -20;
 
     private static final InterpLUT VELOCITY_LOOKUP_TABLE = new InterpLUT()
             .add(minDistance, 3025)
@@ -221,12 +221,12 @@ public class Shooter {
 
     public Command shootPollen(double shootTime) {
         return conditional(() -> !turret.isOutOfRange(), sequential(
-                Commands.waitMs(100),
                 Commands.instant(() -> inShootingCommand = true),
-                Commands.instant(intake::intakeFull),
                 Commands.instant(this::enable),
                 Commands.waitUntil(this::inTolerance),
                 Commands.instant(intake::openGate),
+                Commands.waitMs(100),
+                Commands.instant(intake::intakeFull),
                 Commands.waitMs(shootTime),
                 Commands.instant(intake::closeGate),
                 Commands.instant(intake::store),
