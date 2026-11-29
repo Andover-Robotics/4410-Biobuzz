@@ -221,12 +221,12 @@ public class Shooter {
 
     public Command shootPollen(double shootTime) {
         return conditional(() -> !turret.isOutOfRange(), sequential(
+                Commands.waitUntil(this::inTolerance),
                 Commands.instant(intake::openGate),
                 Commands.waitMs(100),
                 Commands.instant(() -> inShootingCommand = true),
                 Commands.instant(intake::intakeFull),
                 Commands.instant(this::enable),
-                Commands.waitUntil(this::inTolerance),
                 Commands.waitMs(shootTime),
                 Commands.instant(intake::closeGate),
                 Commands.instant(intake::store),

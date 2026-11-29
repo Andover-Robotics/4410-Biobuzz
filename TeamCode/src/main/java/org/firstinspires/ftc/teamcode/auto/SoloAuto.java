@@ -8,11 +8,13 @@ import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
+import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.ivy.groups.Groups;
 import com.pedropathing.math.Pose;
+import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.subsystems.BotOpMode;
@@ -44,15 +46,43 @@ public class SoloAuto extends BotOpMode {
     }
 
     public Command getGardenPath() {
-        return Command.NOOP;
+        return follow(
+                bot.follower,
+                Paths.through(
+                        getStartingPose(),
+                        poseFactory.of(58, 11, 0),
+                        poseFactory.of(13.710 / 2, 2.559 + (13.780 / 2), 0)
+                ).heading(
+                        Interpolator.piecewise()
+                                .until(0.5, Interpolator.constant(Math.toRadians(270)))
+                                .until(1, Interpolator.constant(Math.toRadians(270)))
+                )
+        );
     }
 
     public Command getPathFromGardenToStartingSide() {
-        return Command.NOOP;
+        return follow(
+                bot.follower,
+                Paths.line(
+                        poseFactory.of(13.710 / 2, 2.559 + (13.780 / 2), 0),
+                        poseFactory.of(60, 24, 0)
+                ).heading(
+                        Interpolator.constant(0)
+                )
+        );
     }
 
     public Command getPathFromGardenToOppositeSide() {
-        return Command.NOOP;
+        return follow(
+                bot.follower,
+                Paths.through(
+                        poseFactory.of(13.710 / 2, 2.559 + (13.780 / 2), 0),
+                        poseFactory.of(24, 96, 0),
+                        poseFactory.of(24, 120, 0)
+                ).heading(
+                        Interpolator.constant(Math.toRadians(90))
+                )
+        );
     }
 
     public Command getPathFromOppositeSideToFlower() {
@@ -108,7 +138,7 @@ public class SoloAuto extends BotOpMode {
         return sequential(
                 bot.shooter.shootPollen(4),
                 waitUntilTip(),
-                getGardenPath(),
+                Groups.race(getGardenPath(), waitMs(4000)),
                 conditional(
                         () -> shootingSide == ShootingSide.OPPOSITE,
                         getPathFromGardenToOppositeSide(),
