@@ -1,11 +1,11 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import static com.pedropathing.ivy.commands.Commands.conditional;
-import static com.pedropathing.ivy.groups.Groups.sequential;
-
 import com.acmerobotics.dashboard.config.Config;
-import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.commands.Commands;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
+import com.acmerobotics.roadrunner.Action;
+import com.acmerobotics.roadrunner.InstantAction;
+import com.acmerobotics.roadrunner.SequentialAction;
+import com.acmerobotics.roadrunner.SleepAction;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
@@ -71,7 +71,7 @@ public class Shooter {
     private double currentDrawOne;
     private double currentDrawTwo;
 
-    private boolean inShootingCommand = false;
+    private boolean shooting;
 
     public Shooter(Telemetry telemetry, MotorEx motor1, MotorEx motor2,
                    VoltageSensor voltageSensor,
@@ -175,12 +175,12 @@ public class Shooter {
         toleranceDebouncer.periodic(false, 0, 0);
     }
 
-    public Command enableCommand() {
-        return Commands.instant(this::enable).requiring(motor1, motor2);
+    public Action enableAction() {
+        return new InstantAction(this::enable);
     }
 
-    public Command disableCommand() {
-        return Commands.instant(this::disable).requiring(motor1, motor2);
+    public Action disableAction() {
+        return new InstantAction(this::disable);
     }
 
     public double getTargetVelocity() {
@@ -215,26 +215,38 @@ public class Shooter {
         return usingPrimaryEncoder;
     }
 
-    public boolean isInShootingCommand() {
-        return inShootingCommand;
+    public boolean isShooting() {
+        return shooting;
     }
 
-    public Command shootPollen(double shootTime) {
-        return conditional(() -> !turret.isOutOfRange(), sequential(
-                Commands.instant(() -> inShootingCommand = true),
-                Commands.instant(this::enable),
-                Commands.waitUntil(this::inTolerance),
-                Commands.instant(intake::openGate),
-                Commands.waitMs(100),
-                Commands.instant(intake::intakeFull),
-                Commands.waitMs(shootTime),
-                Commands.instant(intake::closeGate),
-                Commands.instant(intake::store),
-                Commands.instant(() -> inShootingCommand = false)),
-                Command.NOOP);
+    public Action shootPollen(double shootTimeMs) {
+        Action sequence = new SequentialAction(
+                enableAction(),
+                packet -> !inTolerance(),
+                new InstantAction(intake::openGate),
+                new SleepAction(0.1),
+                new InstantAction(intake::intakeFull),
+                new SleepAction(shootTimeMs / 1000.0),
+                new InstantAction(intake::closeGate),
+                new InstantAction(intake::store));
+
+        return new Action() {
+            private boolean started;
+
+            @Override
+            public boolean run(TelemetryPacket packet) {
+                if (!started) {
+                    if (shooting || turret.isOutOfRange()) return false;
+                    started = true;
+                    shooting = true;
+                }
+                shooting = sequence.run(packet);
+                return shooting;
+            }
+        };
     }
 
-    public Command shootPollen(int count) {
+    public Action shootPollen(int count) {
         return shootPollen(shootTimes[count - 1]);
     }
 

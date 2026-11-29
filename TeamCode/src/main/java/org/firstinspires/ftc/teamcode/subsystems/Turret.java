@@ -1,26 +1,21 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.pedropathing.follower.Follower;
-import com.pedropathing.math.Pose;
-import com.pedropathing.math.Vector2D;
-import com.pedropathing.math.Velocity;
-import com.pedropathing.utils.Angle;
+import com.acmerobotics.roadrunner.Pose2d;
+import com.acmerobotics.roadrunner.PoseVelocity2d;
+import com.acmerobotics.roadrunner.Vector2d;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.drive.Field;
+import org.firstinspires.ftc.teamcode.drive.PinpointLocalizer;
 
 @Config
 public class Turret {
-    private static final double HALF_FIELD = 141.5 / 2;
+    public static Vector2d frontTarget = new Vector2d(-12, -12);
+    public static Vector2d backTarget = new Vector2d(12, -9.5);
 
-    public static Pose frontTargetPoseRed = new Pose(HALF_FIELD - 12, HALF_FIELD + 12);
-    public static Pose backTargetPoseRed = new Pose(HALF_FIELD - 9.5, HALF_FIELD - 12);
-
-    public static Pose frontTargetPoseBlue = new Pose(HALF_FIELD + 12, HALF_FIELD + 12);
-    public static Pose backTargetPoseBlue = new Pose(HALF_FIELD + 12, HALF_FIELD - 12);
-
-    private Vector2D aimPoint;
+    private Vector2d aimPoint;
 
     public static double shooterOffsetX = -0.726;
     public static double shooterOffsetY = 0;
@@ -39,7 +34,7 @@ public class Turret {
     public static boolean velocityCompensation = true;
 
     private final Telemetry telemetry;
-    private final Follower follower;
+    private final PinpointLocalizer localizer;
     private final ServoEx servo1;
     private final ServoEx servo2;
 
@@ -50,9 +45,9 @@ public class Turret {
     private boolean outOfRange;
     private double adjustableDegrees;
 
-    public Turret(Telemetry telemetry, Follower follower, ServoEx servo1, ServoEx servo2) {
+    public Turret(Telemetry telemetry, PinpointLocalizer localizer, ServoEx servo1, ServoEx servo2) {
         this.telemetry = telemetry;
-        this.follower = follower;
+        this.localizer = localizer;
         this.servo1 = servo1;
         this.servo2 = servo2;
     }
@@ -93,67 +88,55 @@ public class Turret {
 
     private double calculateTargetPositionDegrees() {
         if (manual) {
-            aimPoint = Vector2D.cartesian(0, 0);
+            aimPoint = new Vector2d(0, 0);
             distanceToGoalRate = 0;
             distanceToGoal = 0;
             angleToGoal = 0;
             return manualPositionDegrees;
         }
 
-        Pose robotPose = follower.pose();
-        Velocity robotVelocity = follower.velocity();
-        Vector2D robotPosition = robotPose.toVector2D();
-        Vector2D shooterOffset = Vector2D.cartesian(shooterOffsetX, shooterOffsetY)
-                .rotate(robotPose.heading());
+        Pose2d robotPose = localizer.getPose();
+        PoseVelocity2d robotVelocity = localizer.getRobotVelocity();
+        Vector2d shooterOffset = robotPose.heading.times(new Vector2d(shooterOffsetX, shooterOffsetY));
+        aimPoint = getAimPoint(robotPose.position.x, robotPose.position.y);
+        Vector2d delta = aimPoint.minus(robotPose.position.plus(shooterOffset));
 
-        aimPoint = getAimPoint(robotPose.x(), robotPose.y()).toVector2D();
-        Vector2D delta = aimPoint.minus(robotPosition.plus(shooterOffset));
+        Vector2d fieldVelocity = robotPose.heading.times(robotVelocity.linearVel);
+        Vector2d shooterVelocity = fieldVelocity.plus(
+                new Vector2d(-shooterOffset.y, shooterOffset.x).times(robotVelocity.angVel));
 
-        Vector2D fieldVelocity = robotVelocity.toVector2D();
-        Vector2D shooterVelocity = fieldVelocity.plus(shooterOffset.perpendicularLeft().times(robotVelocity.omega));
-
-        double range = delta.magnitude();
+        double range = delta.norm();
         distanceToGoalRate = range > 1e-9 ? -delta.dot(shooterVelocity) / range: 0;
 
-        if (velocityCompensation && fieldVelocity.magnitude() > 1e-9) {
+        if (velocityCompensation && fieldVelocity.norm() > 1e-9) {
             delta = applyVelocityCompensation(fieldVelocity, delta);
         }
 
-        distanceToGoal = delta.magnitude();
-        double fieldAngleToGoal = delta.theta();
-        angleToGoal = Angle.normalizeSigned(fieldAngleToGoal - robotPose.heading());
+        distanceToGoal = delta.norm();
+        angleToGoal = Math.IEEEremainder(Math.atan2(delta.y, delta.x) - robotPose.heading.toDouble(), 2 * Math.PI);
 
-        double targetRadians = Angle.normalizeSigned(
-                -angleToGoal + Math.toRadians(adjustableDegrees));
-        return Math.toDegrees(Angle.normalizeSigned(targetRadians));
+        return Math.IEEEremainder(adjustableDegrees - Math.toDegrees(angleToGoal), 360);
     }
 
-    private Pose getAimPoint(double x, double y) {
-        if (y > HALF_FIELD - 24 && y < HALF_FIELD + 24) {
+    private Vector2d getAimPoint(double x, double y) {
+        if (Math.abs(x) < 24) {
             outOfRange = true;
         }
 
-        if (x < 24 || x > 141.5 - 24) {
+        if (Math.abs(y) > Field.HALF_WIDTH - 24) {
             outOfRange = true;
         }
 
-        switch (Bot.allianceColor) {
-            case RED:
-                return y < HALF_FIELD ? backTargetPoseRed : frontTargetPoseRed;
-            case BLUE:
-                return y < HALF_FIELD ? backTargetPoseBlue : frontTargetPoseBlue;
-            default:
-                throw new IllegalStateException();
-        }
+        return x > 0 ? backTarget : frontTarget;
     }
 
-    private static Vector2D applyVelocityCompensation(
-            Vector2D fieldVelocity,
-            Vector2D uncompensatedDelta
+    private static Vector2d applyVelocityCompensation(
+            Vector2d fieldVelocity,
+            Vector2d uncompensatedDelta
     ) {
-        Vector2D compensatedDelta = uncompensatedDelta;
+        Vector2d compensatedDelta = uncompensatedDelta;
         for (int i = 0; i < 10; i++) {
-            double flightTime = Shooter.getFlightTime(compensatedDelta.magnitude());
+            double flightTime = Shooter.getFlightTime(compensatedDelta.norm());
             compensatedDelta = uncompensatedDelta.minus(fieldVelocity.times(flightTime));
         }
         return compensatedDelta;
@@ -209,7 +192,7 @@ public class Turret {
         return adjustableDegrees;
     }
 
-    public Vector2D getAimPoint() {
+    public Vector2d getAimPoint() {
         return aimPoint;
     }
 

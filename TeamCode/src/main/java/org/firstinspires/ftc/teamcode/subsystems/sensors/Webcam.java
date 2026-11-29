@@ -36,16 +36,10 @@ public class Webcam {
         NONE;
 
         public static TipSide getTipSideFromClusterName(String name) {
-            switch (name) {
-                case "RED AUDIENCE":
-                case "BLUE AUDIENCE":
-                    return AUDIENCE;
-                case "RED SCORING":
-                case "BLUE SCORING":
-                    return AUDIENCE_OPPOSITE;
-                default:
-                    return NONE;
-            }
+            String side = name.substring(name.lastIndexOf(' ') + 1);
+            if ("AUDIENCE".equals(side)) return AUDIENCE;
+            if ("SCORING".equals(side)) return AUDIENCE_OPPOSITE;
+            return NONE;
         }
     }
 

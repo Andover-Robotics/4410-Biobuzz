@@ -1,13 +1,14 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.pedropathing.ivy.Scheduler;
-import com.pedropathing.math.Pose;
+import com.acmerobotics.roadrunner.Pose2d;
+import com.acmerobotics.roadrunner.PoseVelocity2d;
+import com.acmerobotics.roadrunner.Vector2d;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys.Button;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys.Trigger;
 
-import org.firstinspires.ftc.teamcode.subsystems.Bot;
+import org.firstinspires.ftc.teamcode.drive.Field;
 import org.firstinspires.ftc.teamcode.subsystems.BotOpMode;
 
 @Config
@@ -38,17 +39,9 @@ public class BaseTeleOp extends BotOpMode {
     }
 
     public void resetToCorner(boolean heading, boolean right) {
-        if (right) {
-            bot.follower.setPose(new Pose(
-                    13.710 / 2, (13.780 / 2 + 2.559),
-                    heading ? Math.toRadians(270) : bot.follower.pose().heading()));
-        } else {
-            bot.follower.setPose(new Pose(
-                    13.710 / 2, 141.5 - (13.780 / 2 + 2.559),
-                    heading ? Math.toRadians(90) : bot.follower.pose().heading()));
-        }
-
-        bot.follower.update();
+        Pose2d corner = Field.resetCorner(right);
+        bot.drive.localizer.update();
+        bot.drive.localizer.setPose(heading ? corner : new Pose2d(corner.position, bot.drive.localizer.getPose().heading));
     }
 
     public static double driveCurve(double input) {
@@ -116,7 +109,7 @@ public class BaseTeleOp extends BotOpMode {
         boolean full = bot.rampSensors.getPollenCount() == 4;
         boolean inRange = !bot.turret.isOutOfRange();
 
-        boolean canControlShooter = !bot.shooter.isInShootingCommand();
+        boolean canControlShooter = !bot.shooter.isShooting();
         if (canControlShooter) {
             boolean outtake = isSolo ? gamepad1.isDown(Button.LEFT_BUMPER) :
                     (gamepad1.getTrigger(Trigger.RIGHT_TRIGGER) > 0.2 || gamepad2.getTrigger(Trigger.RIGHT_TRIGGER) > 0.2);
@@ -148,13 +141,13 @@ public class BaseTeleOp extends BotOpMode {
                 && Math.abs(bot.turret.getDistanceToGoalRate()) < maxSotmGoalRate;
 
         if (operator.wasJustPressed(Button.X)) {
-            Scheduler.schedule(bot.shooter.shootPollen(1));
+            schedule(bot.shooter.shootPollen(1));
         } else if (operator.wasJustPressed(Button.Y)) {
-            Scheduler.schedule(bot.shooter.shootPollen(2));
+            schedule(bot.shooter.shootPollen(2));
         } else if (operator.wasJustPressed(Button.B)) {
-            Scheduler.schedule(bot.shooter.shootPollen(3));
+            schedule(bot.shooter.shootPollen(3));
         } else if (operator.wasJustPressed(Button.A) || autoShoot) {
-            Scheduler.schedule(bot.shooter.shootPollen(4));
+            schedule(bot.shooter.shootPollen(4));
         }
 
         if (canControlShooter) {
@@ -173,24 +166,19 @@ public class BaseTeleOp extends BotOpMode {
             }
         }
 
-        if (!(isSolo && canControlShooter) && gamepad1.wasJustPressed(Button.RIGHT_STICK_BUTTON)) {
-            Bot.switchAlliance();
-        }
-
-        Pose pose = bot.follower.pose();
+        Pose2d pose = bot.drive.localizer.getPose();
 
         if (gamepad1.wasJustPressed(Button.DPAD_UP)) {
-            resetToCorner(true, pose.y() < 141.5 / 2);
+            resetToCorner(true, pose.position.x > 0);
         }
 
         if (gamepad1.wasJustPressed(Button.DPAD_RIGHT)) {
-            resetToCorner(false, pose.y() < 141.5 / 2);
+            resetToCorner(false, pose.position.x > 0);
         }
 
-        bot.follower.manual(
-                gamepad1.getLeftY(),
-                -gamepad1.getLeftX(),
-                driveCurve(-gamepad1.getRightX()));
+        bot.drive.setDrivePowers(new PoseVelocity2d(
+                new Vector2d(gamepad1.getLeftY(), -gamepad1.getLeftX()),
+                driveCurve(-gamepad1.getRightX())));
 
         if (full) {
             gamepad1.gamepad.rumble(100);

@@ -1,9 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import com.pedropathing.follower.Follower;
-import com.pedropathing.ivy.Scheduler;
-import com.pedropathing.ivy.commands.Commands;
-import com.pedropathing.math.Pose;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
+import com.acmerobotics.roadrunner.Pose2d;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
@@ -13,7 +11,8 @@ import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
-import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.drive.Field;
+import org.firstinspires.ftc.teamcode.drive.MecanumDrive;
 import org.firstinspires.ftc.teamcode.subsystems.sensors.Webcam;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagLibrary;
@@ -25,7 +24,7 @@ public class Bot {
     public final HardwareMap hardwareMap;
     public final Telemetry telemetry;
 
-    public final Follower follower;
+    public final MecanumDrive drive;
     public final VoltageSensor voltageSensor;
     public final Display display;
     public final Intake intake;
@@ -35,22 +34,7 @@ public class Bot {
     public Webcam webcam;
 
     private VisionPortal visionPortal;
-    public static Pose storedPose = new Pose(0, 0, 0);
-
-    public enum AllianceColor {
-        RED,
-        BLUE
-    }
-
-    public static AllianceColor allianceColor = AllianceColor.RED;
-
-    public static void switchAlliance() {
-        if (Bot.allianceColor == Bot.AllianceColor.RED) {
-            Bot.allianceColor = Bot.AllianceColor.BLUE;
-        } else if (Bot.allianceColor == Bot.AllianceColor.BLUE) {
-            Bot.allianceColor = Bot.AllianceColor.RED;
-        }
-    }
+    public static Pose2d storedPose = Field.fromCorner(0, 0, 0);
 
     public Bot(HardwareMap hardwareMap, Telemetry telemetry) {
         this.hardwareMap = hardwareMap;
@@ -76,10 +60,9 @@ public class Bot {
         intake.closeGate();
         intake.upWxyz();
 
-        follower = Constants.create(hardwareMap);
-        follower.setPose(storedPose);
+        drive = new MecanumDrive(hardwareMap, storedPose);
 
-        turret = new Turret(telemetry, follower,
+        turret = new Turret(telemetry, drive.localizer,
                 new ServoEx(hardwareMap, "turret1"),
                 new ServoEx(hardwareMap, "turret2"));
 
@@ -121,26 +104,22 @@ public class Bot {
         }
     }
 
-    public void schedulePeriodic() {
-        Scheduler.schedule(Commands.infinite(() -> {
-            follower.update();
-            rampSensors.periodic();
-            intake.periodic();
-            turret.periodic();
-            shooter.periodic();
-            display.periodic();
-
-            updateTelemetry();
-            telemetry.update();
-        }));
+    public void periodic(TelemetryPacket packet) {
+        drive.updatePoseEstimate(packet);
+        rampSensors.periodic();
+        intake.periodic();
+        turret.periodic();
+        shooter.periodic();
+        display.periodic();
+        updateTelemetry();
+        telemetry.update();
     }
 
     public void updateTelemetry() {
-        telemetry.addData("Bot/Alliance", allianceColor);
-        Pose pose = follower.pose();
-        telemetry.addData("Bot/X", pose.x());
-        telemetry.addData("Bot/Y", pose.y());
-        telemetry.addData("Bot/Heading", Math.toDegrees(pose.heading()));
+        Pose2d pose = drive.localizer.getPose();
+        telemetry.addData("Bot/X", pose.position.x);
+        telemetry.addData("Bot/Y", pose.position.y);
+        telemetry.addData("Bot/Heading", Math.toDegrees(pose.heading.toDouble()));
 
         storedPose = pose;
 
