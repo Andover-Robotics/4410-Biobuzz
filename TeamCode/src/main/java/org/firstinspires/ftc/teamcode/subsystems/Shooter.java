@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.InstantAction;
 import com.acmerobotics.roadrunner.SequentialAction;
@@ -15,6 +14,7 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.util.BooleanDebouncer;
+import org.firstinspires.ftc.teamcode.util.RRActions;
 
 @Config
 public class Shooter {
@@ -221,29 +221,18 @@ public class Shooter {
 
     public Action shootPollen(double shootTimeMs) {
         Action sequence = new SequentialAction(
+                new InstantAction(() -> shooting = true),
                 enableAction(),
-                packet -> !inTolerance(),
+                new RRActions.WaitUntilAction(this::inTolerance),
                 new InstantAction(intake::openGate),
                 new SleepAction(0.1),
                 new InstantAction(intake::intakeFull),
                 new SleepAction(shootTimeMs / 1000.0),
                 new InstantAction(intake::closeGate),
-                new InstantAction(intake::store));
+                new InstantAction(intake::store),
+                new InstantAction(() -> shooting = false));
 
-        return new Action() {
-            private boolean started;
-
-            @Override
-            public boolean run(TelemetryPacket packet) {
-                if (!started) {
-                    if (shooting || turret.isOutOfRange()) return false;
-                    started = true;
-                    shooting = true;
-                }
-                shooting = sequence.run(packet);
-                return shooting;
-            }
-        };
+        return new RRActions.IfElseAction(() -> !shooting && !turret.isOutOfRange(), sequence);
     }
 
     public Action shootPollen(int count) {
