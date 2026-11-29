@@ -31,7 +31,7 @@ public class BotOpMode extends OpMode {
     @Override
     public void loop() {
         TelemetryPacket packet = actions.isEmpty() ? null : new TelemetryPacket();
-        bot.periodic(packet);
+        bot.periodic();
         if (packet == null) return;
         for (Iterator<Action> iterator = actions.iterator(); iterator.hasNext();) {
             if (!iterator.next().run(packet)) iterator.remove();
@@ -42,7 +42,6 @@ public class BotOpMode extends OpMode {
     @Override
     public void stop() {
         actions.clear();
-        bot.drive.stop();
         bot.shooter.disable();
         bot.shooter.periodic();
         bot.intake.closeGate();

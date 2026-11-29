@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Pose2d;
+import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
@@ -11,8 +11,7 @@ import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
-import org.firstinspires.ftc.teamcode.drive.Field;
-import org.firstinspires.ftc.teamcode.drive.MecanumDrive;
+import org.firstinspires.ftc.teamcode.auto.config.MecanumDrive;
 import org.firstinspires.ftc.teamcode.subsystems.sensors.Webcam;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagLibrary;
@@ -34,7 +33,7 @@ public class Bot {
     public Webcam webcam;
 
     private VisionPortal visionPortal;
-    public static Pose2d storedPose = Field.fromCorner(0, 0, 0);
+    private static Pose2d storedPose;
 
     public Bot(HardwareMap hardwareMap, Telemetry telemetry) {
         this.hardwareMap = hardwareMap;
@@ -60,7 +59,10 @@ public class Bot {
         intake.closeGate();
         intake.upWxyz();
 
-        drive = new MecanumDrive(hardwareMap, storedPose);
+        drive = new MecanumDrive(hardwareMap, new Pose2d(0, 0, 0));
+        if (storedPose != null) {
+            drive.localizer.setPose(storedPose);
+        }
 
         turret = new Turret(telemetry, drive.localizer,
                 new ServoEx(hardwareMap, "turret1"),
@@ -104,11 +106,11 @@ public class Bot {
         }
     }
 
-    public void periodic(TelemetryPacket packet) {
-        drive.updatePoseEstimate(packet);
+    public void periodic() {
+        PoseVelocity2d robotVelocity = drive.updatePoseEstimate();
         rampSensors.periodic();
         intake.periodic();
-        turret.periodic();
+        turret.periodic(robotVelocity);
         shooter.periodic();
         display.periodic();
         updateTelemetry();

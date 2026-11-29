@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.teleop.util;
 
+import com.acmerobotics.roadrunner.PoseVelocity2d;
+import com.acmerobotics.roadrunner.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
@@ -10,6 +12,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Turret;
 
 @Utility(name = "Position Turret")
 public class PositionTurret extends OpMode {
+    private static final PoseVelocity2d STATIONARY = new PoseVelocity2d(new Vector2d(0, 0), 0);
     private GamepadEx gamepad1;
     private Turret turret;
 
@@ -45,7 +48,7 @@ public class PositionTurret extends OpMode {
             Turret.manualPositionDegrees += 0.005;
         }
         Turret.manualPositionDegrees = Math.max(0, Math.min(Turret.manualPositionDegrees, 1));
-        turret.periodic();
+        turret.periodic(STATIONARY);
         turret.updateTelemetry();
 
         telemetry.update();

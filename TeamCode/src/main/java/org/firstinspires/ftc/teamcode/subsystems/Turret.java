@@ -7,8 +7,7 @@ import com.acmerobotics.roadrunner.Vector2d;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.drive.Field;
-import org.firstinspires.ftc.teamcode.drive.PinpointLocalizer;
+import org.firstinspires.ftc.teamcode.auto.config.Localizer;
 
 @Config
 public class Turret {
@@ -34,7 +33,7 @@ public class Turret {
     public static boolean velocityCompensation = true;
 
     private final Telemetry telemetry;
-    private final PinpointLocalizer localizer;
+    private final Localizer localizer;
     private final ServoEx servo1;
     private final ServoEx servo2;
 
@@ -45,17 +44,17 @@ public class Turret {
     private boolean outOfRange;
     private double adjustableDegrees;
 
-    public Turret(Telemetry telemetry, PinpointLocalizer localizer, ServoEx servo1, ServoEx servo2) {
+    public Turret(Telemetry telemetry, Localizer localizer, ServoEx servo1, ServoEx servo2) {
         this.telemetry = telemetry;
         this.localizer = localizer;
         this.servo1 = servo1;
         this.servo2 = servo2;
     }
 
-    public void periodic() {
+    public void periodic(PoseVelocity2d robotVelocity) {
         outOfRange = false;
 
-        double requestedPositionDegrees = calculateTargetPositionDegrees();
+        double requestedPositionDegrees = calculateTargetPositionDegrees(robotVelocity);
 
         if (!manual) {
             requestedPositionDegrees = targetPositionDegrees + Math.IEEEremainder(
@@ -86,7 +85,7 @@ public class Turret {
         }
     }
 
-    private double calculateTargetPositionDegrees() {
+    private double calculateTargetPositionDegrees(PoseVelocity2d robotVelocity) {
         if (manual) {
             aimPoint = new Vector2d(0, 0);
             distanceToGoalRate = 0;
@@ -96,7 +95,6 @@ public class Turret {
         }
 
         Pose2d robotPose = localizer.getPose();
-        PoseVelocity2d robotVelocity = localizer.getRobotVelocity();
         Vector2d shooterOffset = robotPose.heading.times(new Vector2d(shooterOffsetX, shooterOffsetY));
         aimPoint = getAimPoint(robotPose.position.x, robotPose.position.y);
         Vector2d delta = aimPoint.minus(robotPose.position.plus(shooterOffset));
@@ -123,7 +121,7 @@ public class Turret {
             outOfRange = true;
         }
 
-        if (Math.abs(y) > Field.HALF_WIDTH - 24) {
+        if (Math.abs(y) > 141.5 / 2 - 24) {
             outOfRange = true;
         }
 

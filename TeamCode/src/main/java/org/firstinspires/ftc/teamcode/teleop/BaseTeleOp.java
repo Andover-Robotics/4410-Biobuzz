@@ -8,7 +8,6 @@ import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys.Button;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys.Trigger;
 
-import org.firstinspires.ftc.teamcode.drive.Field;
 import org.firstinspires.ftc.teamcode.subsystems.BotOpMode;
 
 @Config
@@ -39,7 +38,9 @@ public class BaseTeleOp extends BotOpMode {
     }
 
     public void resetToCorner(boolean heading, boolean right) {
-        Pose2d corner = Field.resetCorner(right);
+        double cornerX = 141.5 / 2 - (13.780 / 2 + 2.559);
+        Pose2d corner = new Pose2d(right ? cornerX : -cornerX, 13.710 / 2 - 141.5 / 2,
+                right ? 0 : Math.PI);
         bot.drive.localizer.update();
         bot.drive.localizer.setPose(heading ? corner : new Pose2d(corner.position, bot.drive.localizer.getPose().heading));
     }
