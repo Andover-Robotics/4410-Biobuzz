@@ -1,7 +1,9 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
+import com.acmerobotics.roadrunner.Vector2d;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
@@ -115,6 +117,23 @@ public class Bot {
         display.periodic();
         updateTelemetry();
         telemetry.update();
+    }
+
+    public Action actionPeriodic() {
+        return packet -> {
+            periodic();
+            return true;
+        };
+    }
+
+    public void stop() {
+        drive.setDrivePowers(new PoseVelocity2d(new Vector2d(0, 0), 0));
+        shooter.disable();
+        shooter.periodic();
+        intake.closeGate();
+        intake.stop();
+        intake.periodic();
+        closeWebcam();
     }
 
     public void updateTelemetry() {

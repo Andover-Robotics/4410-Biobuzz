@@ -42,11 +42,6 @@ public class BotOpMode extends OpMode {
     @Override
     public void stop() {
         actions.clear();
-        bot.shooter.disable();
-        bot.shooter.periodic();
-        bot.intake.closeGate();
-        bot.intake.stop();
-        bot.intake.periodic();
-        bot.closeWebcam();
+        bot.stop();
     }
 }
