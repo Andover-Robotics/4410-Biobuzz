@@ -34,18 +34,17 @@ public class Shooter {
     public static double[] shootTimes = {60, 135, 200, 600};
 
     public static double minDistance = 37;
-    public static double maxDistance = 52;
+    public static double maxDistance = 49;
 
     public static double sotmGain = 2.5;
-    public static int interpolationOffset = -20;
+    public static int interpolationOffset = -30;
 
     private static final InterpLUT VELOCITY_LOOKUP_TABLE = new InterpLUT()
             .add(minDistance, 3025)
             .add(40, 3050)
             .add(43, 3075)
             .add(46, 3100)
-            .add(49, 3125)
-            .add(maxDistance, 3180) //3250
+            .add(maxDistance, 3125)
             .createLUT();
 
     private static final InterpLUT FLIGHT_TIME_LOOKUP_TABLE = new InterpLUT()
@@ -229,7 +228,7 @@ public class Shooter {
                 new InstantAction(intake::intakeFull),
                 new SleepAction(shootTimeMs / 1000.0),
                 new InstantAction(intake::closeGate),
-                new InstantAction(intake::store),
+                new InstantAction(intake::intake),
                 new InstantAction(() -> shooting = false));
 
         return new RRActions.IfElseAction(() -> !shooting && !turret.isOutOfRange(), sequence);

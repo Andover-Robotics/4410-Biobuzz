@@ -1,9 +1,10 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
-import com.acmerobotics.roadrunner.Vector2d;
+
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
@@ -21,6 +22,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
 
+@Config
 public class Bot {
     public final HardwareMap hardwareMap;
     public final Telemetry telemetry;
@@ -47,7 +49,6 @@ public class Bot {
                 hardwareMap.get(DigitalChannel.class, "rampBB3"),
                 hardwareMap.get(DigitalChannel.class, "rampBB2"),
                 hardwareMap.get(DigitalChannel.class, "rampBB1"));
-
 
         MotorEx intakeMotor1 = new MotorEx(hardwareMap, "intake1", Motor.GoBILDA.RPM_1150);
         MotorEx intakeMotor2 = new MotorEx(hardwareMap, "intake2", Motor.GoBILDA.RPM_1150);
@@ -127,7 +128,6 @@ public class Bot {
     }
 
     public void stop() {
-        drive.setDrivePowers(new PoseVelocity2d(new Vector2d(0, 0), 0));
         shooter.disable();
         shooter.periodic();
         intake.closeGate();
