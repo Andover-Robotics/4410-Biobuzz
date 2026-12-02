@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.auto;
 
-import static org.firstinspires.ftc.teamcode.auto.Pose.*;
+import static org.firstinspires.ftc.teamcode.auto.Poses.*;
 
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.InstantAction;
@@ -22,9 +22,8 @@ import org.firstinspires.ftc.teamcode.subsystems.Bot;
 @Autonomous(name = "Solo Auto", group = "Auto")
 public class SoloAuto extends LinearOpMode {
     private Bot bot;
-    private Action builtAuto;
 
-    private void buildAuto() {
+    private void runAuto() {
         bot.drive.localizer.setPose(startPose);
 
         TrajectoryActionBuilder builder = bot.drive.actionBuilder(startPose)
@@ -62,9 +61,12 @@ public class SoloAuto extends LinearOpMode {
                         bot.drive.defaultVelConstraint,
                         new ProfileAccelConstraint(-20, 40)
                 )
-                .stopAndAdd(new SleepAction(0.5));
+                .stopAndAdd(new SleepAction(0.5))
+                .splineToConstantHeading(new Vector2d(-48, -40), Math.toRadians(270))
+                .splineToConstantHeading(new Vector2d(48, -40), Math.toRadians(270))
+                .splineToConstantHeading(shootPose2.position, Math.toRadians(90));
 
-        builtAuto = builder.build();
+       Actions.runBlocking(new RaceAction(bot.actionPeriodic(), builder.build()));
     }
 
     @Override
@@ -76,20 +78,14 @@ public class SoloAuto extends LinearOpMode {
             while (opModeInInit()) {
                 driver.readButtons();
 
-                if (driver.wasJustPressed(Button.RIGHT_BUMPER)) {
-                    buildAuto();
-                }
-
-                telemetry.addData("Route", builtAuto == null ? "Builds at START" : "Built");
                 telemetry.addLine("Press right bumper to build");
                 telemetry.update();
             }
 
             waitForStart();
             if (isStopRequested()) return;
-            if (builtAuto == null) buildAuto();
 
-            Actions.runBlocking(new RaceAction(bot.actionPeriodic(), builtAuto));
+            runAuto();
         } finally {
             bot.stop();
         }
