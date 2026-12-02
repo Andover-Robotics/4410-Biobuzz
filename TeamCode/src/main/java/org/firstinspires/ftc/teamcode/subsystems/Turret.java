@@ -121,10 +121,6 @@ public class Turret {
             outOfRange = true;
         }
 
-        if (Math.abs(y) > 50) {
-            outOfRange = true;
-        }
-
         return x > 0 ? backTarget : frontTarget;
     }
 
