@@ -37,7 +37,7 @@ public class Bot {
     public Webcam webcam;
 
     private VisionPortal visionPortal;
-    private static Pose2d storedPose;
+    public static Pose2d storedPose = null;
 
     public Bot(HardwareMap hardwareMap, Telemetry telemetry) {
         this.hardwareMap = hardwareMap;
