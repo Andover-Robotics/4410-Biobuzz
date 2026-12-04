@@ -54,7 +54,7 @@ public class SoloAuto extends LinearOpMode {
                 .strafeToLinearHeading(new Vector2d(leftFlower.position.x + 1.25, leftFlower.position.y), leftFlower.heading)
                 .strafeToLinearHeading(leftFlower.position, leftFlower.heading)
                 .stopAndAdd(delayUntilFull(0.25))
-                .strafeToLinearHeading(new Vector2d(leftFlower.position.x + 3, leftFlower.position.y), leftFlower.heading)
+                .strafeToLinearHeading(shootPose2.position, shootPose2.heading)
                 .afterTime(2, new InstantAction(bot.intake::upWxyz))
                 .stopAndAdd(bot.shooter.shootPollen(4))
                 .setTangent(Math.toRadians(270))
