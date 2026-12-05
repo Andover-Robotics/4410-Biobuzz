@@ -31,7 +31,7 @@ public class Shooter {
     public static boolean manual = false;
     public static double manualVelocity = 0;
 
-    public static double[] shootTimes = {60, 135, 200, 600};
+    public static double[] shootTimes = {60, 135, 200, 330};
 
     public static double minDistance = 0;
     public static double maxDistance = 1000;

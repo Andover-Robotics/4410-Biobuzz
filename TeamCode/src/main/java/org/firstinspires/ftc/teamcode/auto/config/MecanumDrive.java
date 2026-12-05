@@ -74,8 +74,8 @@ public final class MecanumDrive {
 
         // path profile parameters (in inches)
         public double maxWheelVel = 80;
-        public double minProfileAccel = -60;
-        public double maxProfileAccel = 70;
+        public double minProfileAccel = -70;
+        public double maxProfileAccel = 60;
 
         // turn profile parameters (in radians)
         public double maxAngVel = Math.PI; // shared with path
@@ -316,7 +316,7 @@ public final class MecanumDrive {
                 if ((t >= timeTrajectory.duration
                         && Math.abs(error.heading.log()) < Math.toRadians(2)
                         && Math.abs(robotVelRobot.angVel) < Math.toRadians(1))
-                        || (t >= timeTrajectory.duration + 1)) {
+                        || (t >= timeTrajectory.duration + 3)) {
                     leftFront.setPower(0);
                     leftBack.setPower(0);
                     rightBack.setPower(0);
