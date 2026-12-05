@@ -30,6 +30,8 @@ public class BaseTeleOp extends BotOpMode {
 
     private int resetState = 0;
 
+    private boolean selectedLeftSide = false;
+
     @Override
     public void init() {
         super.init();
@@ -41,8 +43,10 @@ public class BaseTeleOp extends BotOpMode {
         double cornerX = 141.5 / 2 - (13.780 / 2 + 2.559);
         Pose2d corner = new Pose2d(right ? cornerX : -cornerX, 13.710 / 2 - 141.5 / 2,
                 right ? 0 : Math.PI);
-        bot.drive.localizer.update();
         bot.drive.localizer.setPose(heading ? corner : new Pose2d(corner.position, bot.drive.localizer.getPose().heading));
+        bot.drive.localizer.update();
+
+        selectedLeftSide = corner.position.x < 0;
     }
 
     public static double driveCurve(double input) {
@@ -98,6 +102,8 @@ public class BaseTeleOp extends BotOpMode {
 
         GamepadEx operator = isSolo ? gamepad1 : gamepad2;
 
+        Pose2d pose = bot.drive.localizer.getPose();
+
         if (operator.wasJustPressed(Button.LEFT_STICK_BUTTON)) {
             sotmEnabled = !sotmEnabled;
         }
@@ -133,13 +139,20 @@ public class BaseTeleOp extends BotOpMode {
             bot.intake.toggleWxyz();
         }
 
+        if (gamepad2.wasJustPressed(Button.DPAD_LEFT)) {
+            selectedLeftSide = true;
+        } else if (gamepad2.wasJustPressed(Button.DPAD_RIGHT)) {
+            selectedLeftSide = false;
+        }
+
         boolean autoShoot = sotmEnabled
                 && autoShootEnabled
                 && !(gamepad1.getTrigger(Trigger.RIGHT_TRIGGER) > 0.5)
                 && canControlShooter
                 && hasBall
                 && inRange
-                && Math.abs(bot.turret.getDistanceToGoalRate()) < maxSotmGoalRate;
+                && Math.abs(bot.turret.getDistanceToGoalRate()) < maxSotmGoalRate
+                && (isSolo || (selectedLeftSide == pose.position.x < 0));
 
         if (operator.wasJustPressed(Button.X)) {
             schedule(bot.shooter.shootPollen(1));
