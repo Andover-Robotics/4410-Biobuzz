@@ -37,12 +37,12 @@ public class Shooter {
     public static double maxDistance = 1000;
 
     public static double sotmGain = 2.5;
-    public static int interpolationOffset = -30;
+    public static int interpolationOffset = 0;
 
     private static final InterpLUT VELOCITY_LOOKUP_TABLE = new InterpLUT()
             .add(37, 3025)
             .add(40, 3050)
-            .add(43, 3075)
+            .add(43, 3065)
             .add(46, 3100)
             .add(49, 3125)
             .createLUT();

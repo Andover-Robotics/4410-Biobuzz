@@ -17,6 +17,8 @@ import com.acmerobotics.roadrunner.ProfileAccelConstraint;
 import com.acmerobotics.roadrunner.RaceAction;
 import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
+import com.acmerobotics.roadrunner.TranslationalVelConstraint;
+import com.acmerobotics.roadrunner.TurnConstraints;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -26,6 +28,8 @@ import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import org.firstinspires.ftc.teamcode.auto.config.MecanumDrive;
 import org.firstinspires.ftc.teamcode.subsystems.Bot;
 import org.firstinspires.ftc.teamcode.util.RRActions;
+
+import java.util.Vector;
 
 @Autonomous(name = "Solo Auto", group = "Auto")
 public class SoloAuto extends LinearOpMode {
@@ -47,30 +51,30 @@ public class SoloAuto extends LinearOpMode {
                 )
                 .strafeTo(new Vector2d(start.position.x - 10, start.position.y))
                 .stopAndAdd(bot.shooter.shootPollen(4))
+
                 .setTangent(Math.toRadians(180))
-                .splineToConstantHeading(
+                .strafeToLinearHeading(
                         garden.position,
-                        Math.toRadians(-5),
+                        Math.toRadians(-15),
                         bot.drive.defaultVelConstraint,
                         new ProfileAccelConstraint(-30, 20)
                 )
-                .stopAndAdd(delayUntilFull(0.2))
-                .setTangent(Math.toRadians(135))
-                .splineToConstantHeading(new Vector2d(48, -46), Math.toRadians(180))
-                .splineToConstantHeading(new Vector2d(-24, -46), Math.toRadians(180))
-                .setTangent(Math.toRadians(90))
-                .afterTime(0.01, () -> MecanumDrive.preciseBraking = true)
-                .afterTime(0.5, new InstantAction(bot.intake::downWxyz))
-                .afterTime(2, bot.shooter.shootPollen(4))
-                .splineToLinearHeading(shoot1, Math.toRadians(180))
-                .stopAndAdd(() -> MecanumDrive.preciseBraking = false)
+                .turnTo(Math.toRadians(5))
+                .stopAndAdd(delayUntilFull(0.1))
+                .turnTo(Math.toRadians(180),new TurnConstraints(2 * Math.PI,-2*Math.PI,2 * Math.PI))
+                .afterTime(3, new InstantAction(bot.intake::downWxyz))
+                .strafeToConstantHeading(shoot1.position)
+                .stopAndAdd(bot.shooter.shootPollen(4))
+                //.stopAndAdd(() -> MecanumDrive.preciseBraking = false)
+
                 .strafeToLinearHeading(leftFlower.position, leftFlower.heading)
                 .strafeToLinearHeading(new Vector2d(leftFlower.position.x + 1.25, leftFlower.position.y), leftFlower.heading)
                 .strafeToLinearHeading(leftFlower.position, leftFlower.heading)
                 .stopAndAdd(delayUntilFull(0.25))
                 .strafeToLinearHeading(new Vector2d(leftFlower.position.x + 5, leftFlower.position.y), leftFlower.heading)
-                .afterTime(0.5, new InstantAction(bot.intake::upWxyz))
+                .afterTime(0.8, new InstantAction(bot.intake::upWxyz))
                 .stopAndAdd(bot.shooter.shootPollen(4))
+//
                 .setTangent(Math.toRadians(0))
                 .splineToSplineHeading(
                         partnerIntake,
@@ -80,8 +84,8 @@ public class SoloAuto extends LinearOpMode {
                 )
                 .stopAndAdd(delayUntilFull(0.25))
                 .setTangent(Math.toRadians(90))
-                .splineToConstantHeading(new Vector2d(-18, -43), Math.toRadians(0))
-                .splineToConstantHeading(new Vector2d(24, -43), Math.toRadians(0))
+                .splineToConstantHeading(new Vector2d(-18, -44), Math.toRadians(0))
+                .splineToConstantHeading(new Vector2d(24, -44), Math.toRadians(0))
                 .splineToConstantHeading(shoot2.position, Math.toRadians(45))
                 .stopAndAdd(bot.shooter.shootPollen(4))
                 .afterTime(0.01, new InstantAction(bot.intake::downWxyz))
@@ -92,7 +96,11 @@ public class SoloAuto extends LinearOpMode {
                         new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.25),
                         rightFlower.heading
                 )
-                .strafeToLinearHeading(rightFlower.position, rightFlower.heading)
+                .strafeToLinearHeading(
+                        rightFlower.position, rightFlower.heading,
+                        new TranslationalVelConstraint(5),
+                        new ProfileAccelConstraint(-30, 20)
+                )
                 .stopAndAdd(delayUntilFull(0.25))
                 .setTangent(Math.toRadians(90))
                 .splineToLinearHeading(new Pose2d(rightFlower.position.x, rightFlower.position.y + 5, rightFlower.heading.log()), Math.toRadians(90))
@@ -101,7 +109,13 @@ public class SoloAuto extends LinearOpMode {
                 .stopAndAdd(bot.shooter.shootPollen(4))
                 .setTangent(Math.toRadians(225))
                 .splineToConstantHeading(new Vector2d(24, -48), Math.toRadians(225))
-                .splineToConstantHeading(park.position, Math.toRadians(180));
+                .splineToConstantHeading(
+                        park.position,
+                        Math.toRadians(180),
+                        bot.drive.defaultVelConstraint,
+                        new ProfileAccelConstraint(-30,10)
+                )
+        ;
 
        Actions.runBlocking(new RaceAction(bot.actionPeriodic(), builder.build()));
     }
