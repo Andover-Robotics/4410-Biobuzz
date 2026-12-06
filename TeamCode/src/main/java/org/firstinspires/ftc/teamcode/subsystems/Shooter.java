@@ -31,10 +31,10 @@ public class Shooter {
     public static boolean manual = false;
     public static double manualVelocity = 0;
 
-    public static double[] shootTimes = {60, 135, 200, 330};
+    public static double[] shootTimes = {60, 120, 200, 350};
 
     public static double minDistance = 37;
-    public static double maxDistance = 49;
+    public static double maxDistance = 55;
 
     public static double sotmGain = 2.5;
     public static int interpolationOffset = 0;
@@ -45,6 +45,9 @@ public class Shooter {
             .add(43, 3065)
             .add(46, 3100)
             .add(49, 3125)
+            .add(52, 3150)
+            .add(55, 3175)
+            .add(58, 3200)
             .createLUT();
 
     private static final InterpLUT FLIGHT_TIME_LOOKUP_TABLE = new InterpLUT()
