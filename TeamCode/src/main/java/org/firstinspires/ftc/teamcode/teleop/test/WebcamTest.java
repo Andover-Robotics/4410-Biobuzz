@@ -9,6 +9,7 @@ import com.seattlesolvers.solverslib.gamepad.GamepadKeys.Button;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.teamcode.subsystems.sensors.Webcam;
+import org.firstinspires.ftc.teamcode.subsystems.sensors.Webcam.Alliance;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagLibrary;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
@@ -18,6 +19,7 @@ public class WebcamTest extends OpMode {
     private GamepadEx gamepad1;
     private Webcam webcam;
     private VisionPortal visionPortal;
+    private Alliance alliance = Alliance.RED;
 
     @Override
     public void init() {
@@ -33,29 +35,28 @@ public class WebcamTest extends OpMode {
         visionPortal = VisionPortal.easyCreateWithDefaults(
                 hardwareMap.get(WebcamName.class, "Webcam 1"), aprilTagProcessor);
 
-        webcam = new Webcam(telemetry, aprilTagProcessor);
+        webcam = new Webcam(telemetry, aprilTagProcessor, alliance);
     }
 
     @Override
     public void loop() {
         gamepad1.readButtons();
+
+        if (gamepad1.wasJustPressed(Button.Y)) {
+            alliance = alliance == Alliance.RED ? Alliance.BLUE : Alliance.RED;
+            webcam.setAlliance(alliance);
+        }
+
         if (gamepad1.wasJustPressed(Button.A)) {
             webcam.reset();
         }
 
         webcam.periodic();
 
-        if (webcam.isTipping()) {
-            gamepad1.gamepad.rumble(100);
-        }
-
         webcam.updateTelemetry();
         telemetry.addData("Webcam test/Camera state", visionPortal.getCameraState());
-        telemetry.addData("Webcam test/Tip speed threshold",
-                Webcam.tipVelocityTolerance);
-        telemetry.addData("Webcam test/Hive up speed threshold",
-                Webcam.hiveUpVelocityTolerance);
-        telemetry.addData("Webcam test/Reset", "Gamepad 1 A");
+        telemetry.addData("Webcam test/Reset", "A");
+        telemetry.addData("Webcam test/Switch alliance", "Y");
         telemetry.update();
     }
 

@@ -15,37 +15,33 @@ import java.util.List;
 
 @Config
 public class Webcam {
-    public static double tipVelocityTolerance = 10.0;
+    public enum Alliance {
+        RED,
+        BLUE
+    }
+
     public static double hiveUpVelocityTolerance = 10.0;
-    public static double tipDebounceTime = 50;
     public static double hiveUpDebounceTime = 50;
 
     private final Telemetry telemetry;
     private final AprilTagProcessor aprilTagProcessor;
     private final AprilTagLibrary hiveLibrary = AprilTagGameDatabase.getBioBuzzTagLibrary();
-    private final BooleanDebouncer tipDebouncer = new BooleanDebouncer();
     private final BooleanDebouncer hiveUpDebouncer = new BooleanDebouncer();
 
-    private String lockedClusterName;
+    private Alliance alliance;
     private AprilTagSingleDetection previousTag;
-    private double centerSpeed = Double.NaN;
 
-    public enum TipSide {
-        AUDIENCE,
-        AUDIENCE_OPPOSITE,
-        NONE;
-
-        public static TipSide getTipSideFromClusterName(String name) {
-            String side = name.substring(name.lastIndexOf(' ') + 1);
-            if ("AUDIENCE".equals(side)) return AUDIENCE;
-            if ("SCORING".equals(side)) return AUDIENCE_OPPOSITE;
-            return NONE;
-        }
-    }
-
-    public Webcam(Telemetry telemetry, AprilTagProcessor aprilTagProcessor) {
+    public Webcam(Telemetry telemetry, AprilTagProcessor aprilTagProcessor, Alliance alliance) {
         this.telemetry = telemetry;
         this.aprilTagProcessor = aprilTagProcessor;
+        this.alliance = alliance;
+    }
+
+    public void setAlliance(Alliance alliance) {
+        if (this.alliance != alliance) {
+            this.alliance = alliance;
+            reset();
+        }
     }
 
     private AprilTagSingleDetection findTag(List<AprilTagDetection> detections) {
@@ -58,18 +54,18 @@ public class Webcam {
 
             AprilTagSingleDetection tag = (AprilTagSingleDetection) detection;
 
-            if (tag.center == null || !Double.isFinite(tag.center.x) || !Double.isFinite(tag.center.y)) {
+            AprilTagClusterMetadata cluster = hiveLibrary.lookupCluster(tag.id);
+            if (cluster == null || !cluster.shortName.startsWith(alliance.name() + " ")
+                    || tag.center == null
+                    || !Double.isFinite(tag.center.x) || !Double.isFinite(tag.center.y)) {
                 continue;
             }
             if (previousTag != null && tag.id == previousTag.id) {
                 return tag;
             }
 
-            AprilTagClusterMetadata cluster = hiveLibrary.lookupCluster(tag.id);
-            if (fallback == null && cluster != null
-                    && (lockedClusterName == null || lockedClusterName.equals(cluster.shortName))) {
+            if (fallback == null) {
                 fallback = tag;
-                lockedClusterName = cluster.shortName;
             }
         }
 
@@ -90,50 +86,33 @@ public class Webcam {
             }
         }
 
+        double centerSpeed = Double.NaN;
         if (tag != null && previousTag != null && tag.id == previousTag.id) {
             double deltaTime = (tag.frameAcquisitionNanoTime - previousTag.frameAcquisitionNanoTime)
                     * 1e-9;
             centerSpeed = Math.hypot(tag.center.x - previousTag.center.x,
                     tag.center.y - previousTag.center.y) / deltaTime;
-        } else {
-            centerSpeed = Double.NaN;
         }
 
         hiveUpDebouncer.periodic(
                 centerSpeed < hiveUpVelocityTolerance,
-                hiveUpDebounceTime, 0);
-
-        tipDebouncer.periodic(
-                centerSpeed > tipVelocityTolerance || (previousTag != null && tag == null),
-                tipDebounceTime, 0);
+                hiveUpDebounceTime, 0
+        );
 
         previousTag = tag;
     }
 
     public void reset() {
-        lockedClusterName = null;
         previousTag = null;
-        centerSpeed = Double.NaN;
         hiveUpDebouncer.periodic(false, 0, 0);
-        tipDebouncer.periodic(false, 0, 0);
     }
 
     public void updateTelemetry() {
-        telemetry.addData("Webcam/Hive up", isHiveUp());
-        telemetry.addData("Webcam/Tipping", isTipping());
-        telemetry.addData("Webcam/Locked cluster", lockedClusterName);
-        if (previousTag != null) {
-            telemetry.addData("Webcam/Tag ID", previousTag.id);
-            telemetry.addData("Webcam/Tag center", "%.1f, %.1f", previousTag.center.x, previousTag.center.y);
-        }
-        telemetry.addData("Webcam/Center speed", Double.isFinite(centerSpeed) ? centerSpeed : 0);
+        telemetry.addData("Webcam/Alliance", alliance);
+        telemetry.addData("Webcam/Hive up and settled", isHiveUp());
     }
 
     public boolean isHiveUp() {
         return hiveUpDebouncer.getState();
-    }
-
-    public boolean isTipping() {
-        return tipDebouncer.getState();
     }
 }

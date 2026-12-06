@@ -25,6 +25,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.subsystems.Bot;
 import org.firstinspires.ftc.teamcode.subsystems.BotOpMode;
+import org.firstinspires.ftc.teamcode.subsystems.sensors.Webcam.Alliance;
 import org.firstinspires.ftc.teamcode.util.CustomActions;
 
 import java.util.Arrays;
@@ -38,7 +39,8 @@ public class SoloAuto extends BotOpMode {
         public static final int NUM_FLAGS = 2;
 
         public boolean computerVision = true;
-        public boolean parterIntake = true;
+        public boolean partnerIntake = true;
+        public Alliance alliance = Alliance.RED;
     }
 
     private int selectedFlag = 0;
@@ -123,7 +125,7 @@ public class SoloAuto extends BotOpMode {
     }
 
     public Action partnerIntake() {
-        if (!config.parterIntake) {
+        if (!config.partnerIntake) {
             return new NullAction();
         }
 
@@ -141,7 +143,7 @@ public class SoloAuto extends BotOpMode {
     }
 
     public Action moveAcrossFieldAndFourthShot() {
-        if (config.parterIntake) {
+        if (config.partnerIntake) {
             return finishSegment(
                     builder
                     .setTangent(Math.toRadians(90))
@@ -157,7 +159,7 @@ public class SoloAuto extends BotOpMode {
     }
 
     public Action rightFlowerAndFifthShot() {
-        if (!config.parterIntake) {
+        if (!config.partnerIntake) {
             return new NullAction();
         }
 
@@ -207,7 +209,7 @@ public class SoloAuto extends BotOpMode {
         Bot.storedPose = null;
         super.init();
         if (config.computerVision) {
-            bot.initWebcam();
+            bot.initWebcam(config.alliance);
         }
         bot.drive.localizer.setPose(start);
         builder = bot.drive.actionBuilder(start);
@@ -228,16 +230,23 @@ public class SoloAuto extends BotOpMode {
     public void init_loop() {
         super.init_loop();
 
+        telemetry.addData("Solo Auto/Alliance", config.alliance);
+        telemetry.addLine("Press Y to switch alliance");
+
         telemetry.addData(
                 (selectedFlag == 0 ? "[SELECTED]" : " ") + "Solo Auto/Computer vision",
                 config.computerVision
         );
         telemetry.addData(
                 (selectedFlag == 1 ? "[SELECTED]" : " ") + "Solo Auto/Partner intake",
-                config.parterIntake
+                config.partnerIntake
         );
         telemetry.addLine("Press Up/Down to change selected flag");
         telemetry.addLine("Press X to update flag");
+
+        if (gamepad1.yWasPressed()) {
+            config.alliance = config.alliance == Alliance.RED ? Alliance.BLUE : Alliance.RED;
+        }
 
         if (gamepad1.dpadUpWasPressed()) {
             selectedFlag++;
@@ -259,13 +268,15 @@ public class SoloAuto extends BotOpMode {
                     config.computerVision = !config.computerVision;
                     break;
                 case 1:
-                    config.parterIntake = !config.parterIntake;
+                    config.partnerIntake = !config.partnerIntake;
                     break;
             }
         }
 
         if (config.computerVision) {
-            bot.initWebcam();
+            bot.initWebcam(config.alliance);
+            bot.webcam.periodic();
+            bot.webcam.updateTelemetry();
         } else {
             bot.closeWebcam();
         }

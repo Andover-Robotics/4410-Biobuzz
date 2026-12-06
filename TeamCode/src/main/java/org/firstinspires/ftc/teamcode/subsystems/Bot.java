@@ -88,8 +88,9 @@ public class Bot {
                 turret);
     }
 
-    public void initWebcam() {
+    public void initWebcam(Webcam.Alliance alliance) {
         if (visionPortal != null) {
+            webcam.setAlliance(alliance);
             return;
         }
 
@@ -98,7 +99,7 @@ public class Bot {
                 .build();
         visionPortal = VisionPortal.easyCreateWithDefaults(
                 hardwareMap.get(WebcamName.class, "Webcam 1"), processor);
-        webcam = new Webcam(telemetry, processor);
+        webcam = new Webcam(telemetry, processor, alliance);
     }
 
     public void closeWebcam() {
