@@ -59,8 +59,6 @@ public class Bot {
                 new ServoEx(hardwareMap, "gate"),
                 new ServoEx(hardwareMap, "wxyz"),
                 rampSensors);
-        intake.closeGate();
-        intake.upWxyz();
 
         drive = new MecanumDrive(hardwareMap, new Pose2d(0, 0, 0));
         if (storedPose != null) {
@@ -86,6 +84,11 @@ public class Bot {
                 voltageSensor,
                 intake,
                 turret);
+    }
+
+    public void init() {
+        intake.closeGate();
+        intake.upWxyz();
     }
 
     public void initWebcam(Webcam.Alliance alliance) {

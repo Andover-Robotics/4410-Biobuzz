@@ -29,6 +29,11 @@ public class BotOpMode extends OpMode {
     }
 
     @Override
+    public void start() {
+        bot.init();
+    }
+
+    @Override
     public void loop() {
         TelemetryPacket packet = actions.isEmpty() ? null : new TelemetryPacket();
         bot.periodic();

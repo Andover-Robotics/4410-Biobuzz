@@ -36,6 +36,7 @@ public class Turret {
     private final ServoEx servo1;
     private final ServoEx servo2;
 
+    private double distancetoGoalRaw;
     private double distanceToGoal;
     private double distanceToGoalRate;
     private double angleToGoal;
@@ -68,7 +69,7 @@ public class Turret {
         outOfRange = outOfRange
                 || (Math.abs(Math.IEEEremainder(requestedPositionDegrees - targetPositionDegrees, 360.0)) > 1e-6)
                 || (servoPosition < 0 || servoPosition > 1)
-                || (distanceToGoal < Shooter.minDistance || distanceToGoal > Shooter.maxDistance);
+                || (distancetoGoalRaw < Shooter.minDistance || distancetoGoalRaw > Shooter.maxDistance);
 
         if (distanceToGoal > minDistance) {
             servo1.set(servoPosition);
@@ -104,6 +105,8 @@ public class Turret {
 
         double range = delta.norm();
         distanceToGoalRate = range > 1e-9 ? -delta.dot(shooterVelocity) / range: 0;
+
+        distancetoGoalRaw = delta.norm();
 
         if (velocityCompensation && fieldVelocity.norm() > 1e-9) {
             delta = applyVelocityCompensation(fieldVelocity, delta);

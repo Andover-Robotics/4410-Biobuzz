@@ -85,11 +85,11 @@ public class SoloAuto extends BotOpMode {
                 builder
                 .setTangent(Math.toRadians(180))
                 .strafeToLinearHeading(
-                        garden.position,
+                        new Vector2d(garden.position.x - 1.5, garden.position.y + 2),
                         Math.toRadians(-15),
                         limitVelocity(30)
                 )
-                .turnTo(Math.toRadians(5))
+                .strafeToLinearHeading(garden.position, garden.heading)
                 .stopAndAdd(delayUntilFull(0.1))
         );
     }
@@ -98,10 +98,10 @@ public class SoloAuto extends BotOpMode {
         return finishSegment(
                 builder
                 .setTangent(Math.toRadians(160))
-                .afterTime(3, () -> bot.intake.downWxyz())
-                .splineToSplineHeading(new Pose2d(24, -44, Math.toRadians(0)), Math.toRadians(180))
-                .splineToSplineHeading(new Pose2d(-24, -44, Math.toRadians(270)), Math.toRadians(180))
-                .splineToSplineHeading(shoot2, Math.toRadians(135))
+                .splineToSplineHeading(new Pose2d(24, -41, Math.toRadians(180)), Math.toRadians(180))
+                .afterTime(1, () -> bot.intake.downWxyz())
+                .splineToConstantHeading(new Vector2d(-24, -41), Math.toRadians(180))
+                .splineToConstantHeading(shoot2.position, Math.toRadians(135))
                 .stopAndAdd(bot.shooter.shootPollen(4))
         );
     }
@@ -109,6 +109,11 @@ public class SoloAuto extends BotOpMode {
     public Action leftFlowerAndThirdShot() {
         return finishSegment(
                 builder
+                .strafeToLinearHeading(leftFlower.position, leftFlower.heading)
+                .strafeToLinearHeading(
+                        new Vector2d(leftFlower.position.x + 1.25, leftFlower.position.y),
+                        leftFlower.heading
+                )
                 .strafeToLinearHeading(leftFlower.position, leftFlower.heading)
                 .strafeToLinearHeading(
                         new Vector2d(leftFlower.position.x + 1.25, leftFlower.position.y),
@@ -136,7 +141,7 @@ public class SoloAuto extends BotOpMode {
                 .splineToSplineHeading(
                         partnerIntake,
                         Math.toRadians(270),
-                        limitVelocity(40)
+                        limitVelocity(30)
                 )
                 .stopAndAdd(delayUntilFull(0.25))
         );
@@ -147,9 +152,9 @@ public class SoloAuto extends BotOpMode {
             return finishSegment(
                     builder
                     .setTangent(Math.toRadians(90))
-                    .splineToSplineHeading(new Pose2d(-18, -44, Math.toRadians(270)), Math.toRadians(0))
-                    .splineToSplineHeading(new Pose2d(24, -44, Math.toRadians(0)), Math.toRadians(0))
-                    .splineToSplineHeading(shoot4, Math.toRadians(45))
+                    .splineToSplineHeading(new Pose2d(-18, -41, Math.toRadians(270)), Math.toRadians(0))
+                    .splineToConstantHeading(new Vector2d(24, -41), Math.toRadians(0))
+                    .splineToConstantHeading(shoot4.position, Math.toRadians(45))
                     .stopAndAdd(bot.shooter.shootPollen(4))
             );
         } else {
@@ -169,22 +174,36 @@ public class SoloAuto extends BotOpMode {
                 .afterTime(0.01, () -> bot.intake.downWxyz())
                 .splineToLinearHeading(
                         new Pose2d(rightFlower.position.x, rightFlower.position.y + 5, rightFlower.heading.log()),
-                        Math.toRadians(270)
+                        Math.toRadians(270),
+                        limitVelocity(25)
                 )
-                .splineToLinearHeading(rightFlower, Math.toRadians(270))
+                .splineToLinearHeading(
+                        rightFlower,
+                        Math.toRadians(270),
+                        limitVelocity(25)
+                )
                 .strafeToLinearHeading(
                         new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.25),
-                        rightFlower.heading
+                        rightFlower.heading,
+                        limitVelocity(25)
                 )
                 .strafeToLinearHeading(
                         rightFlower.position, rightFlower.heading,
-                        limitVelocity(40)
+                        limitVelocity(25)
+                )
+                .strafeToLinearHeading(
+                        new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.25),
+                        rightFlower.heading,
+                        limitVelocity(25)
+                )
+                .strafeToLinearHeading(
+                        rightFlower.position, rightFlower.heading,
+                        limitVelocity(30)
                 )
                 .stopAndAdd(delayUntilFull(0.25))
                 .setTangent(Math.toRadians(90))
                 .splineToLinearHeading(
-                        new Pose2d(rightFlower.position.x, rightFlower.position.y + 5,
-                                rightFlower.heading.log()),
+                        new Pose2d(rightFlower.position.x, rightFlower.position.y + 5, rightFlower.heading.log()),
                         Math.toRadians(90)
                 )
                 .afterTime(0.5, () -> bot.intake.upWxyz())
@@ -276,7 +295,6 @@ public class SoloAuto extends BotOpMode {
         if (config.computerVision) {
             bot.initWebcam(config.alliance);
             bot.webcam.periodic();
-            bot.webcam.updateTelemetry();
         } else {
             bot.closeWebcam();
         }

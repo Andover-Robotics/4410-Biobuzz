@@ -22,11 +22,14 @@ public class Webcam {
 
     public static double hiveUpVelocityTolerance = 10.0;
     public static double hiveUpDebounceTime = 50;
+    public static double tipVelocityTolerance = 10.0;
+    public static double tipDebounceTime = 50;
 
     private final Telemetry telemetry;
     private final AprilTagProcessor aprilTagProcessor;
     private final AprilTagLibrary hiveLibrary = AprilTagGameDatabase.getBioBuzzTagLibrary();
     private final BooleanDebouncer hiveUpDebouncer = new BooleanDebouncer();
+    private final BooleanDebouncer tipDebouncer = new BooleanDebouncer();
 
     private Alliance alliance;
     private AprilTagSingleDetection previousTag;
@@ -98,6 +101,10 @@ public class Webcam {
                 centerSpeed < hiveUpVelocityTolerance,
                 hiveUpDebounceTime, 0
         );
+        tipDebouncer.periodic(
+                Double.isFinite(centerSpeed) && centerSpeed > tipVelocityTolerance,
+                tipDebounceTime, 0
+        );
 
         previousTag = tag;
     }
@@ -105,14 +112,20 @@ public class Webcam {
     public void reset() {
         previousTag = null;
         hiveUpDebouncer.periodic(false, 0, 0);
+        tipDebouncer.periodic(false, 0, 0);
     }
 
     public void updateTelemetry() {
         telemetry.addData("Webcam/Alliance", alliance);
         telemetry.addData("Webcam/Hive up and settled", isHiveUp());
+        telemetry.addData("Webcam/Hive tipping", isTipping());
     }
 
     public boolean isHiveUp() {
         return hiveUpDebouncer.getState();
+    }
+
+    public boolean isTipping() {
+        return tipDebouncer.getState();
     }
 }
