@@ -11,9 +11,8 @@ import org.firstinspires.ftc.teamcode.auto.config.Localizer;
 
 @Config
 public class Turret {
-    public static Vector2d frontTarget = new Vector2d(-12, -12);
-    public static Vector2d backTarget = new Vector2d(12, -12);
-
+    public static Vector2d frontTarget = new Vector2d(-12, -10);
+    public static Vector2d backTarget = new Vector2d(12, -10);
     private Vector2d aimPoint;
 
     public static double shooterOffsetX = -0.726;
@@ -118,6 +117,10 @@ public class Turret {
 
     private Vector2d getAimPoint(double x, double y) {
         if (Math.abs(x) < 24) {
+            outOfRange = true;
+        }
+
+        if (Math.abs(y) > 36) {
             outOfRange = true;
         }
 
