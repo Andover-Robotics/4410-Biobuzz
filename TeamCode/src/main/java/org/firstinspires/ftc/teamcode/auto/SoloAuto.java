@@ -206,6 +206,9 @@ public class SoloAuto extends BotOpMode {
     public void init() {
         Bot.storedPose = null;
         super.init();
+        if (config.computerVision) {
+            bot.initWebcam();
+        }
         bot.drive.localizer.setPose(start);
         builder = bot.drive.actionBuilder(start);
 
@@ -260,11 +263,18 @@ public class SoloAuto extends BotOpMode {
                     break;
             }
         }
+
+        if (config.computerVision) {
+            bot.initWebcam();
+        } else {
+            bot.closeWebcam();
+        }
     }
 
     @Override
     public void start() {
         super.start();
+
         bot.drive.localizer.setPose(start);
         schedule(auto);
     }

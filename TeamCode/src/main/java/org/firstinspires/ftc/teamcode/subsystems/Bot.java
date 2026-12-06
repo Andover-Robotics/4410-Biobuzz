@@ -111,6 +111,9 @@ public class Bot {
 
     public void periodic() {
         PoseVelocity2d robotVelocity = drive.updatePoseEstimate();
+        if (webcam != null) {
+            webcam.periodic();
+        }
         rampSensors.periodic();
         intake.periodic();
         turret.periodic(robotVelocity);
@@ -149,5 +152,8 @@ public class Bot {
         display.updateTelemetry();
         turret.updateTelemetry();
         shooter.updateTelemetry();
+        if (webcam != null) {
+            webcam.updateTelemetry();
+        }
     }
 }
