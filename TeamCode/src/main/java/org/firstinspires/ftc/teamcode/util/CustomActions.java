@@ -6,7 +6,7 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.NullAction;
 
-public class RRActions {
+public class CustomActions {
     private static double getTimeSeconds() {
         return System.nanoTime() / 1e9;
     }

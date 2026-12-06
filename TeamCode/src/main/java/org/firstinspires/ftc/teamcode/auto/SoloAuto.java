@@ -14,6 +14,7 @@ import static org.firstinspires.ftc.teamcode.auto.Poses.start;
 
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.MinVelConstraint;
+import com.acmerobotics.roadrunner.NullAction;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
@@ -24,7 +25,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.subsystems.Bot;
 import org.firstinspires.ftc.teamcode.subsystems.BotOpMode;
-import org.firstinspires.ftc.teamcode.util.RRActions;
+import org.firstinspires.ftc.teamcode.util.CustomActions;
 
 import java.util.Arrays;
 
@@ -35,6 +36,7 @@ public class SoloAuto extends BotOpMode {
 
     public static class AutoConfig {
         public static final int NUM_FLAGS = 2;
+
         public boolean computerVision = true;
         public boolean parterIntake = true;
     }
@@ -50,7 +52,7 @@ public class SoloAuto extends BotOpMode {
     }
 
     public Action delayUntilFull(double maxTime) {
-        return new RRActions.WaitUntilAction(
+        return new CustomActions.WaitUntilAction(
                 () -> bot.rampSensors.getPollenCount() == 4,
                 0,
                 maxTime
@@ -121,6 +123,10 @@ public class SoloAuto extends BotOpMode {
     }
 
     public Action partnerIntake() {
+        if (!config.parterIntake) {
+            return new NullAction();
+        }
+
         return finishSegment(
                 builder
                 .setTangent(Math.toRadians(0))
@@ -135,17 +141,26 @@ public class SoloAuto extends BotOpMode {
     }
 
     public Action moveAcrossFieldAndFourthShot() {
-        return finishSegment(
-                builder
-                .setTangent(Math.toRadians(90))
-                .splineToSplineHeading(new Pose2d(-18, -44, Math.toRadians(270)), Math.toRadians(0))
-                .splineToSplineHeading(new Pose2d(24, -44, Math.toRadians(0)), Math.toRadians(0))
-                .splineToSplineHeading(shoot4, Math.toRadians(45))
-                .stopAndAdd(bot.shooter.shootPollen(4))
-        );
+        if (config.parterIntake) {
+            return finishSegment(
+                    builder
+                    .setTangent(Math.toRadians(90))
+                    .splineToSplineHeading(new Pose2d(-18, -44, Math.toRadians(270)), Math.toRadians(0))
+                    .splineToSplineHeading(new Pose2d(24, -44, Math.toRadians(0)), Math.toRadians(0))
+                    .splineToSplineHeading(shoot4, Math.toRadians(45))
+                    .stopAndAdd(bot.shooter.shootPollen(4))
+            );
+        } else {
+            // TODO: path to right flower and then shoot
+            return new NullAction();
+        }
     }
 
     public Action rightFlowerAndFifthShot() {
+        if (!config.parterIntake) {
+            return new NullAction();
+        }
+
         return finishSegment(
                 builder
                 .setTangent(Math.toRadians(225))

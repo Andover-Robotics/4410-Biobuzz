@@ -14,7 +14,7 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.util.BooleanDebouncer;
-import org.firstinspires.ftc.teamcode.util.RRActions;
+import org.firstinspires.ftc.teamcode.util.CustomActions;
 
 @Config
 public class Shooter {
@@ -219,19 +219,20 @@ public class Shooter {
     }
 
     public Action shootPollen(double shootTimeMs) {
-        Action sequence = new SequentialAction(
+        Action action = new SequentialAction(
                 new InstantAction(() -> shooting = true),
                 enableAction(),
-                new RRActions.WaitUntilAction(this::inTolerance),
+                new CustomActions.WaitUntilAction(this::inTolerance),
                 new InstantAction(intake::openGate),
                 new SleepAction(0.1),
                 new InstantAction(intake::intakeFull),
                 new SleepAction(shootTimeMs / 1000.0),
                 new InstantAction(intake::closeGate),
                 new InstantAction(intake::intake),
-                new InstantAction(() -> shooting = false));
+                new InstantAction(() -> shooting = false)
+        );
 
-        return new RRActions.IfElseAction(() -> !shooting && !turret.isOutOfRange(), sequence);
+        return new CustomActions.IfElseAction(() -> !shooting && !turret.isOutOfRange(), action);
     }
 
     public Action shootPollen(int count) {
