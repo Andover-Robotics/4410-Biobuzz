@@ -33,6 +33,15 @@ public class SoloAuto extends BotOpMode {
     private Action auto;
     private TrajectoryActionBuilder builder;
 
+    public static class AutoConfig {
+        public static final int NUM_FLAGS = 2;
+        public boolean computerVision = true;
+        public boolean parterIntake = true;
+    }
+
+    private int selectedFlag = 0;
+    private final AutoConfig config = new AutoConfig();
+
     private Action finishSegment(TrajectoryActionBuilder segment) {
         segment = segment.endTrajectory();
         Action action = segment.build();
@@ -195,6 +204,47 @@ public class SoloAuto extends BotOpMode {
                 rightFlowerAndFifthShot(),
                 park()
         );
+    }
+
+    @Override
+    public void init_loop() {
+        super.init_loop();
+
+        telemetry.addData(
+                (selectedFlag == 0 ? "[SELECTED]" : " ") + "Solo Auto/Computer vision",
+                config.computerVision
+        );
+        telemetry.addData(
+                (selectedFlag == 1 ? "[SELECTED]" : " ") + "Solo Auto/Partner intake",
+                config.parterIntake
+        );
+        telemetry.addLine("Press Up/Down to change selected flag");
+        telemetry.addLine("Press X to update flag");
+
+        if (gamepad1.dpadUpWasPressed()) {
+            selectedFlag++;
+        } else if (gamepad1.dpadDownWasPressed()) {
+            selectedFlag--;
+        }
+
+        if (selectedFlag > AutoConfig.NUM_FLAGS - 1) {
+            selectedFlag = 0;
+        }
+
+        if (selectedFlag < 0) {
+            selectedFlag = AutoConfig.NUM_FLAGS - 1;
+        }
+
+        if (gamepad1.xWasPressed()) {
+            switch (selectedFlag) {
+                case 0:
+                    config.computerVision = !config.computerVision;
+                    break;
+                case 1:
+                    config.parterIntake = !config.parterIntake;
+                    break;
+            }
+        }
     }
 
     @Override

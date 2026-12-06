@@ -73,7 +73,7 @@ public class BaseTeleOp extends BotOpMode {
         gamepad1.readButtons();
         gamepad2.readButtons();
 
-        telemetry.addData("Starting side", selectedSide);
+        telemetry.addData("TeleOp/Starting side", selectedSide);
 
         if (gamepad1.wasJustPressed(Button.A)) {
             switch (selectedSide) {
