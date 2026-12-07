@@ -198,9 +198,13 @@ public class BaseTeleOp extends BotOpMode {
 
         if (gamepad2.wasJustPressed(Button.DPAD_UP)) {
             Turret.manual = !Turret.manual;
+            if(Turret.manual){
+                Turret.manualPositionDegrees = 360 * gamepad2.getLeftX();
+            }
         }
 
         if (gamepad2.wasJustPressed(Button.DPAD_DOWN)) {
+            Turret.manual = true;
             Turret.manualPositionDegrees = 0;
         }
 
