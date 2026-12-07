@@ -4,6 +4,7 @@ import com.acmerobotics.dashboard.config.Config;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.teleop.JudgingTeleOp;
 import org.firstinspires.ftc.teamcode.util.ColorUtils;
 
 import java.util.ArrayList;
@@ -36,11 +37,23 @@ public class Display {
         for (int i = 0; i < rampSensors.getLength(); i++) {
             ColorUtils.Color color = ColorUtils.Color.NONE;
 
-            if (rampSensors.hasPollen(i)) {
-                color = turret.isOutOfRange() ? ColorUtils.Color.RED : ColorUtils.Color.YELLOW;
-            }
+            if (JudgingTeleOp.isRunning) {
+                if (rampSensors.hasPollen(i)) {
+                    color = ColorUtils.Color.YELLOW;
+                }
 
+                if (rampSensors.getPollenCount() > 2) {
+                    color = ColorUtils.Color.YELLOW;
+                }
+
+            } else {
+                if (rampSensors.hasPollen(i)) {
+                    color = turret.isOutOfRange() ? ColorUtils.Color.RED : ColorUtils.Color.YELLOW;
+                }
+
+            }
             lights.get(i).set(color.getFloodlightColor());
+
         }
     }
 
