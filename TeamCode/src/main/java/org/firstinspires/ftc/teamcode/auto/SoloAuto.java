@@ -14,9 +14,10 @@ import static org.firstinspires.ftc.teamcode.auto.Poses.start;
 
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.MinVelConstraint;
-import com.acmerobotics.roadrunner.NullAction;
 import com.acmerobotics.roadrunner.Pose2d;
+import com.acmerobotics.roadrunner.RaceAction;
 import com.acmerobotics.roadrunner.SequentialAction;
+import com.acmerobotics.roadrunner.SleepAction;
 import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
 import com.acmerobotics.roadrunner.TranslationalVelConstraint;
 import com.acmerobotics.roadrunner.Vector2d;
@@ -36,15 +37,16 @@ public class SoloAuto extends BotOpMode {
     private TrajectoryActionBuilder builder;
 
     public static class AutoConfig {
-        public static final int NUM_FLAGS = 2;
+        public static final int NUM_FLAGS = 1;
 
         public boolean computerVision = true;
-        public boolean partnerIntake = true;
         public Alliance alliance = Alliance.RED;
     }
 
     private int selectedFlag = 0;
     private final AutoConfig config = new AutoConfig();
+
+    private boolean secondTipped = false;
 
     private Action finishSegment(TrajectoryActionBuilder segment) {
         segment = segment.endTrajectory();
@@ -130,44 +132,39 @@ public class SoloAuto extends BotOpMode {
     }
 
     public Action partnerIntake() {
-        if (!config.partnerIntake) {
-            return new NullAction();
-        }
-
         return finishSegment(
                 builder
                 .setTangent(Math.toRadians(0))
-                .afterTime(0.8, () -> bot.intake.upWxyz())
+                .afterTime(0.5, () -> bot.intake.upWxyz())
                 .splineToSplineHeading(
                         partnerIntake,
                         Math.toRadians(270),
                         limitVelocity(30)
                 )
-                .stopAndAdd(delayUntilFull(0.25))
+                .stopAndAdd(
+                        new RaceAction(
+                                packet -> {
+                                    secondTipped |= !config.computerVision || !bot.webcam.isHiveDetected();
+                                    return true;
+                                },
+                                new SleepAction(0.25)
+                        )
+                )
         );
     }
 
     public Action moveAcrossFieldAndFourthShot() {
-        if (config.partnerIntake) {
-            return finishSegment(
-                    builder
-                    .setTangent(Math.toRadians(90))
-                    .splineToSplineHeading(new Pose2d(-18, -41, Math.toRadians(270)), Math.toRadians(0))
-                    .splineToConstantHeading(new Vector2d(24, -41), Math.toRadians(0))
-                    .splineToConstantHeading(shoot4.position, Math.toRadians(45))
-                    .stopAndAdd(bot.shooter.shootPollen(4))
-            );
-        } else {
-            // TODO: path to right flower and then shoot
-            return new NullAction();
-        }
+        return finishSegment(
+                builder
+                .setTangent(Math.toRadians(180))
+                .splineToSplineHeading(new Pose2d(-18, -41, Math.toRadians(270)), Math.toRadians(0))
+                .splineToConstantHeading(new Vector2d(24, -41), Math.toRadians(0))
+                .splineToConstantHeading(shoot4.position, Math.toRadians(45))
+                .stopAndAdd(bot.shooter.shootPollen(4))
+        );
     }
 
     public Action rightFlowerAndFifthShot() {
-        if (!config.partnerIntake) {
-            return new NullAction();
-        }
-
         return finishSegment(
                 builder
                 .setTangent(Math.toRadians(225))
@@ -175,30 +172,30 @@ public class SoloAuto extends BotOpMode {
                 .splineToLinearHeading(
                         new Pose2d(rightFlower.position.x, rightFlower.position.y + 5, rightFlower.heading.log()),
                         Math.toRadians(270),
-                        limitVelocity(25)
+                        limitVelocity(20)
                 )
                 .splineToLinearHeading(
                         rightFlower,
                         Math.toRadians(270),
-                        limitVelocity(25)
+                        limitVelocity(20)
                 )
                 .strafeToLinearHeading(
                         new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.25),
                         rightFlower.heading,
-                        limitVelocity(25)
+                        limitVelocity(20)
                 )
                 .strafeToLinearHeading(
                         rightFlower.position, rightFlower.heading,
-                        limitVelocity(25)
+                        limitVelocity(20)
                 )
                 .strafeToLinearHeading(
                         new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.25),
                         rightFlower.heading,
-                        limitVelocity(25)
+                        limitVelocity(20)
                 )
                 .strafeToLinearHeading(
                         rightFlower.position, rightFlower.heading,
-                        limitVelocity(30)
+                        limitVelocity(20)
                 )
                 .stopAndAdd(delayUntilFull(0.25))
                 .setTangent(Math.toRadians(90))
@@ -213,14 +210,73 @@ public class SoloAuto extends BotOpMode {
     }
 
     public Action park() {
-        return finishSegment(builder
+        return finishSegment(
+                builder
                 .setTangent(Math.toRadians(225))
-                .splineToConstantHeading(new Vector2d(24, -48), Math.toRadians(225))
+                .splineToSplineHeading(new Pose2d(24, -48, Math.toRadians(0)), Math.toRadians(225))
                 .splineToConstantHeading(
                         park.position,
                         Math.toRadians(180),
                         limitVelocity(40)
-                ));
+                )
+        );
+    }
+
+    public Action fourthShotWithPartner() {
+        return finishSegment(
+                builder
+                .setTangent(Math.toRadians(90))
+                .splineToConstantHeading(
+                        shoot3.position,
+                        Math.toRadians(180)
+                )
+                .stopAndAdd(bot.shooter.shootPollen(4))
+        );
+    }
+
+    public Action rightFlowerAndFifthShotFromOppositeSide() {
+        return finishSegment(
+                builder
+                .setTangent(Math.toRadians(270))
+                .afterTime(1, () -> bot.intake.downWxyz())
+                .splineToConstantHeading(new Vector2d(-18, -41), Math.toRadians(0))
+                .splineToConstantHeading(
+                        new Vector2d(rightFlower.position.x, rightFlower.position.y + 5),
+                        Math.toRadians(270),
+                        limitVelocity(20)
+                )
+                .splineToLinearHeading(
+                        rightFlower,
+                        Math.toRadians(270),
+                        limitVelocity(20)
+                )
+                .strafeToLinearHeading(
+                        new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.25),
+                        rightFlower.heading,
+                        limitVelocity(20)
+                )
+                .strafeToLinearHeading(
+                        rightFlower.position, rightFlower.heading,
+                        limitVelocity(20)
+                )
+                .strafeToLinearHeading(
+                        new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.25),
+                        rightFlower.heading,
+                        limitVelocity(20)
+                )
+                .strafeToLinearHeading(
+                        rightFlower.position, rightFlower.heading,
+                        limitVelocity(20)
+                )
+                .setTangent(Math.toRadians(90))
+                .splineToLinearHeading(
+                        new Pose2d(rightFlower.position.x, rightFlower.position.y + 5, rightFlower.heading.log()),
+                        Math.toRadians(90)
+                )
+                .afterTime(0.5, () -> bot.intake.upWxyz())
+                .splineToLinearHeading(shoot5, Math.toRadians(45))
+                .stopAndAdd(bot.shooter.shootPollen(4))
+        );
     }
 
     @Override
@@ -233,15 +289,36 @@ public class SoloAuto extends BotOpMode {
         bot.drive.localizer.setPose(start);
         builder = bot.drive.actionBuilder(start);
 
-        auto = new SequentialAction(
+        Action opening = new SequentialAction(
                 firstShot(),
                 garden(),
                 moveAcrossFieldAndSecondShot(),
                 leftFlowerAndThirdShot(),
-                partnerIntake(),
+                partnerIntake()
+        );
+
+        TrajectoryActionBuilder branchStart = builder;
+
+        Action tippedHive = new SequentialAction(
                 moveAcrossFieldAndFourthShot(),
                 rightFlowerAndFifthShot(),
                 park()
+        );
+
+        builder = branchStart;
+        Action standingHive = new SequentialAction(
+                fourthShotWithPartner(),
+                rightFlowerAndFifthShotFromOppositeSide(),
+                park()
+        );
+
+        auto = new SequentialAction(
+                opening,
+                new CustomActions.IfElseAction(
+                        () -> secondTipped,
+                        tippedHive,
+                        standingHive
+                )
         );
     }
 
@@ -255,10 +332,6 @@ public class SoloAuto extends BotOpMode {
         telemetry.addData(
                 (selectedFlag == 0 ? "[SELECTED]" : " ") + "Solo Auto/Computer vision",
                 config.computerVision
-        );
-        telemetry.addData(
-                (selectedFlag == 1 ? "[SELECTED]" : " ") + "Solo Auto/Partner intake",
-                config.partnerIntake
         );
         telemetry.addLine("Press Up/Down to change selected flag");
         telemetry.addLine("Press X to update flag");
@@ -286,17 +359,7 @@ public class SoloAuto extends BotOpMode {
                 case 0:
                     config.computerVision = !config.computerVision;
                     break;
-                case 1:
-                    config.partnerIntake = !config.partnerIntake;
-                    break;
             }
-        }
-
-        if (config.computerVision) {
-            bot.initWebcam(config.alliance);
-            bot.webcam.periodic();
-        } else {
-            bot.closeWebcam();
         }
     }
 

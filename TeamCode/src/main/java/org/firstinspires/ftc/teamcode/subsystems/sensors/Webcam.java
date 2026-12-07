@@ -34,6 +34,8 @@ public class Webcam {
     private Alliance alliance;
     private AprilTagSingleDetection previousTag;
 
+    private boolean hiveDetected = false;
+
     public Webcam(Telemetry telemetry, AprilTagProcessor aprilTagProcessor, Alliance alliance) {
         this.telemetry = telemetry;
         this.aprilTagProcessor = aprilTagProcessor;
@@ -83,6 +85,10 @@ public class Webcam {
 
         AprilTagSingleDetection tag = findTag(detections);
 
+        if (tag != null) {
+            hiveDetected = true;
+        }
+
         if (tag != null && previousTag != null) {
             if (tag.frameAcquisitionNanoTime <= previousTag.frameAcquisitionNanoTime) {
                 return;
@@ -102,7 +108,7 @@ public class Webcam {
                 hiveUpDebounceTime, 0
         );
         tipDebouncer.periodic(
-                Double.isFinite(centerSpeed) && centerSpeed > tipVelocityTolerance,
+                Double.isNaN(centerSpeed) || centerSpeed > tipVelocityTolerance,
                 tipDebounceTime, 0
         );
 
@@ -117,8 +123,13 @@ public class Webcam {
 
     public void updateTelemetry() {
         telemetry.addData("Webcam/Alliance", alliance);
-        telemetry.addData("Webcam/Hive up and settled", isHiveUp());
+        telemetry.addData("Webcam/Hive detected", isHiveDetected());
+        telemetry.addData("Webcam/Hive up", isHiveUp());
         telemetry.addData("Webcam/Hive tipping", isTipping());
+    }
+
+    public boolean isHiveDetected() {
+        return hiveDetected;
     }
 
     public boolean isHiveUp() {
