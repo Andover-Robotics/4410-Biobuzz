@@ -33,12 +33,6 @@ public class BaseTeleOp extends BotOpMode {
     public static double botSettledTime = 150;
     private final BooleanDebouncer botSettledDebouncer = new BooleanDebouncer();
 
-    public enum Side {
-        NONE,
-        LEFT,
-        RIGHT
-    }
-
     private Side selectedSide = Side.NONE;
     private Side selectedShootSide;
 
@@ -50,19 +44,6 @@ public class BaseTeleOp extends BotOpMode {
         gamepad1 = new GamepadEx(super.gamepad1);
         gamepad2 = new GamepadEx(super.gamepad2);
     }
-
-    public void resetToCorner(boolean heading, Side side) {
-        if (side == Side.NONE) {
-            return;
-        }
-
-        double cornerX = 141.5 / 2 - (13.780 / 2 + 2.559);
-        Pose2d corner = new Pose2d(side == Side.RIGHT ? cornerX : -cornerX, 13.710 / 2 - 141.5 / 2,
-                side == Side.RIGHT ? 0 : Math.PI);
-        bot.drive.localizer.setPose(heading ? corner : new Pose2d(corner.position, bot.drive.localizer.getPose().heading));
-        bot.drive.localizer.update();
-    }
-
     public static double driveCurve(double input) {
         return Math.pow(driveCurveGain, Math.abs(input) - 1) * input;
     }
