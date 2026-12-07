@@ -20,7 +20,7 @@ public class Intake {
     public static double gateClosedPosition = 0.7700;
 
     public static double wxyzUpPosition = 0.75;
-    public static double wxyzDownPosition = 0.02;
+    public static double wxyzDownPosition = 0.035;
 
     public static double inStallTimeMs = 200;
 

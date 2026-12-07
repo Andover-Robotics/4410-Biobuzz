@@ -92,7 +92,7 @@ public class BaseTeleOp extends BotOpMode {
             sotmEnabled = !sotmEnabled;
         }
 
-        if (gamepad1.getButton(Button.RIGHT_BUMPER)) {
+        if (gamepad1.wasJustPressed(Button.RIGHT_BUMPER)) {
             autoShootEnabled = !autoShootEnabled;
         }
 

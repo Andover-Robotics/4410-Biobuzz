@@ -22,14 +22,19 @@ public class Webcam {
 
     public static double hiveUpVelocityTolerance = 10.0;
     public static double hiveUpDebounceTime = 50;
+    public static double tipVelocityTolerance = 10.0;
+    public static double tipDebounceTime = 50;
 
     private final Telemetry telemetry;
     private final AprilTagProcessor aprilTagProcessor;
     private final AprilTagLibrary hiveLibrary = AprilTagGameDatabase.getBioBuzzTagLibrary();
     private final BooleanDebouncer hiveUpDebouncer = new BooleanDebouncer();
+    private final BooleanDebouncer tipDebouncer = new BooleanDebouncer();
 
     private Alliance alliance;
     private AprilTagSingleDetection previousTag;
+
+    private boolean hiveDetected = false;
 
     public Webcam(Telemetry telemetry, AprilTagProcessor aprilTagProcessor, Alliance alliance) {
         this.telemetry = telemetry;
@@ -80,6 +85,10 @@ public class Webcam {
 
         AprilTagSingleDetection tag = findTag(detections);
 
+        if (tag != null) {
+            hiveDetected = true;
+        }
+
         if (tag != null && previousTag != null) {
             if (tag.frameAcquisitionNanoTime <= previousTag.frameAcquisitionNanoTime) {
                 return;
@@ -98,6 +107,10 @@ public class Webcam {
                 centerSpeed < hiveUpVelocityTolerance,
                 hiveUpDebounceTime, 0
         );
+        tipDebouncer.periodic(
+                Double.isNaN(centerSpeed) || centerSpeed > tipVelocityTolerance,
+                tipDebounceTime, 0
+        );
 
         previousTag = tag;
     }
@@ -105,14 +118,25 @@ public class Webcam {
     public void reset() {
         previousTag = null;
         hiveUpDebouncer.periodic(false, 0, 0);
+        tipDebouncer.periodic(false, 0, 0);
     }
 
     public void updateTelemetry() {
         telemetry.addData("Webcam/Alliance", alliance);
-        telemetry.addData("Webcam/Hive up and settled", isHiveUp());
+        telemetry.addData("Webcam/Hive detected", isHiveDetected());
+        telemetry.addData("Webcam/Hive up", isHiveUp());
+        telemetry.addData("Webcam/Hive tipping", isTipping());
+    }
+
+    public boolean isHiveDetected() {
+        return hiveDetected;
     }
 
     public boolean isHiveUp() {
         return hiveUpDebouncer.getState();
+    }
+
+    public boolean isTipping() {
+        return tipDebouncer.getState();
     }
 }

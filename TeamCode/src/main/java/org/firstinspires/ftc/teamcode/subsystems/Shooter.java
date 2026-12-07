@@ -34,7 +34,7 @@ public class Shooter {
     public static double[] shootTimes = {60, 120, 200, 350};
 
     public static double minDistance = 37;
-    public static double maxDistance = 55;
+    public static double maxDistance = 58;
 
     public static double sotmGain = 2.5;
     public static int interpolationOffset = 0;

@@ -28,7 +28,6 @@ public class WebcamTest extends OpMode {
                 telemetry,
                 FtcDashboard.getInstance().getTelemetry());
 
-        // An empty library exposes each hive tag's image center as a single detection.
         AprilTagProcessor aprilTagProcessor = new AprilTagProcessor.Builder()
                 .setTagLibrary(new AprilTagLibrary.Builder().build())
                 .build();
