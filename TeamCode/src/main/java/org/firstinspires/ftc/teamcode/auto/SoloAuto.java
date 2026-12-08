@@ -238,12 +238,11 @@ public class SoloAuto extends BotOpMode {
         return finishSegment(
                 builder
                 .setTangent(Math.toRadians(270))
-                .afterTime(1, () -> bot.intake.downWxyz())
-                .splineToConstantHeading(new Vector2d(-18, -41), Math.toRadians(0))
+                .splineToConstantHeading(new Vector2d(-18, -35), Math.toRadians(0))
+                .afterTime(0.3, () -> bot.intake.downWxyz())
                 .splineToConstantHeading(
                         new Vector2d(rightFlower.position.x, rightFlower.position.y + 5),
-                        Math.toRadians(270),
-                        limitVelocity(20)
+                        Math.toRadians(270)
                 )
                 .splineToLinearHeading(
                         rightFlower,
