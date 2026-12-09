@@ -73,9 +73,9 @@ public final class MecanumDrive {
         public double kA = 0.00006;
 
         // path profile parameters (in inches)
-        public double maxWheelVel = 65;
-        public double minProfileAccel = -55;
-        public double maxProfileAccel = 45;
+        public double maxWheelVel = 70;
+        public double minProfileAccel = -60;
+        public double maxProfileAccel = 50;
 
         // turn profile parameters (in radians)
         public double maxAngVel = Math.PI; // shared with path
@@ -218,7 +218,7 @@ public final class MecanumDrive {
         }
     }
 
-    public MecanumDrive(HardwareMap hardwareMap, Pose2d pose) {
+    public MecanumDrive(HardwareMap hardwareMap) {
         LynxFirmware.throwIfModulesAreOutdated(hardwareMap);
 
         for (LynxModule module : hardwareMap.getAll(LynxModule.class)) {
@@ -245,9 +245,14 @@ public final class MecanumDrive {
 
         voltageSensor = hardwareMap.voltageSensor.iterator().next();
 
-        localizer = new PinpointLocalizer(hardwareMap, pose);
+        localizer = new PinpointLocalizer(hardwareMap);
 
         FlightRecorder.write("MECANUM_PARAMS", PARAMS);
+    }
+
+    public MecanumDrive(HardwareMap hardwareMap, Pose2d pose) {
+        this(hardwareMap);
+        localizer.setPose(pose);
     }
 
     public void setDrivePowers(PoseVelocity2d powers) {

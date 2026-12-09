@@ -10,6 +10,7 @@ import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.util.InterpLUT;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
@@ -26,7 +27,8 @@ public class Shooter {
     public static boolean voltageCompensation = true;
 
     public static double velocityTolerance = 100;
-    public static double inToleranceTimeMs = 250;
+    public static double inToleranceTime = 250;
+    public static double currentSampleInterval = 250;
 
     public static boolean manual = false;
     public static double manualVelocity = 0;
@@ -63,6 +65,7 @@ public class Shooter {
     private final Intake intake;
     private final Turret turret;
     private final BooleanDebouncer toleranceDebouncer = new BooleanDebouncer();
+    private final ElapsedTime currentSampleTimer = new ElapsedTime();
 
     private boolean enabled;
     private boolean usingPrimaryEncoder = true;
@@ -70,8 +73,6 @@ public class Shooter {
 
     private double targetVelocity;
     private double realVelocity;
-    private double currentDrawOne;
-    private double currentDrawTwo;
 
     private boolean shooting;
 
@@ -137,15 +138,17 @@ public class Shooter {
         double backupVelocity = motor2.getVelocity() / motor2.getCPR() * 60;
         realVelocity = usingPrimaryEncoder ? primaryVelocity : backupVelocity;
 
-        currentDrawOne = motor1.getCurrent(CurrentUnit.AMPS);
-        currentDrawTwo = motor2.getCurrent(CurrentUnit.AMPS);
-
-        if (!enabled || Math.abs(targetVelocity) < 1e-3) {
+        if (!enabled || Math.abs(targetVelocity) < 20) {
             return;
         }
 
-        if ((currentDrawOne < 1e-3) != (currentDrawTwo < 1e-3)) {
-            shooterMotorDisconnected = true;
+        if (currentSampleTimer.milliseconds() >= currentSampleInterval) {
+            currentSampleTimer.reset();
+            if (motor1.getCurrent(CurrentUnit.AMPS) < 1e-3) {
+                shooterMotorDisconnected = true;
+            } else if (motor2.getCurrent(CurrentUnit.AMPS) < 1e-3) {
+                shooterMotorDisconnected = true;
+            }
         }
 
         if (usingPrimaryEncoder && Math.abs(primaryVelocity) < 1e-3
@@ -159,7 +162,7 @@ public class Shooter {
         boolean currentlyInTolerance = enabled
                 && Math.abs(targetVelocity - realVelocity) < velocityTolerance;
 
-        toleranceDebouncer.periodic(currentlyInTolerance, inToleranceTimeMs, 0);
+        toleranceDebouncer.periodic(currentlyInTolerance, inToleranceTime, 0);
     }
 
     private void setPower(double power) {
@@ -168,6 +171,10 @@ public class Shooter {
     }
 
     public void enable() {
+        if (!enabled) {
+            currentSampleTimer.reset();
+        }
+
         enabled = true;
     }
 
@@ -191,14 +198,6 @@ public class Shooter {
 
     public double getRealVelocity() {
         return realVelocity;
-    }
-
-    private double getCurrentDrawOne() {
-        return currentDrawOne;
-    }
-
-    private double getCurrentDrawTwo() {
-        return currentDrawTwo;
     }
 
     public boolean inTolerance() {

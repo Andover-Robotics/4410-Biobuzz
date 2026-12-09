@@ -1,28 +1,36 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
+import com.acmerobotics.roadrunner.Pose2d;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
 import org.firstinspires.ftc.teamcode.subsystems.BotOpMode;
+import org.firstinspires.ftc.teamcode.subsystems.Turret;
+
 @TeleOp(name = "Judging")
 public class JudgingTeleOp extends BotOpMode {
     private GamepadEx gp1;
 
-    public static boolean isRunning = false;
-
     @Override
-    public void init(){
-        gp1 = new GamepadEx(super.gamepad1);
+    public void init() {
         super.init();
-        bot.intake.upWxyz();
-        bot.intake.closeGate();
-        isRunning = true;
-        resetToCorner(true, Side.LEFT);
+        gp1 = new GamepadEx(super.gamepad1);
+
+        bot.display.setJudgingMode(true);
     }
 
+    @Override
+    public void start() {
+        super.start();
+
+        bot.drive.localizer.setPose(new Pose2d(Turret.frontTarget.x, Turret.frontTarget.y - 20, Math.toRadians(90)));
+    }
+
+    @Override
     public void loop(){
         super.loop();
+
         gp1.readButtons();
 
         if (gp1.getButton(GamepadKeys.Button.LEFT_BUMPER)) {
@@ -40,10 +48,5 @@ public class JudgingTeleOp extends BotOpMode {
         if (gp1.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {
             bot.intake.toggleWxyz();
         }
-    }
-
-    @Override
-    public void stop() {
-        isRunning = false;
     }
 }

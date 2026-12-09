@@ -24,9 +24,9 @@ import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.VelConstraint;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
-import org.firstinspires.ftc.teamcode.subsystems.Bot;
 import org.firstinspires.ftc.teamcode.subsystems.BotOpMode;
 import org.firstinspires.ftc.teamcode.subsystems.sensors.Webcam.Alliance;
+import org.firstinspires.ftc.teamcode.util.ColorUtils;
 import org.firstinspires.ftc.teamcode.util.CustomActions;
 
 import java.util.Arrays;
@@ -46,7 +46,7 @@ public class SoloAuto extends BotOpMode {
     private int selectedFlag = 0;
     private final AutoConfig config = new AutoConfig();
 
-    private boolean secondTipped = false;
+    private boolean secondTipped = true;
 
     private Action finishSegment(TrajectoryActionBuilder segment) {
         segment = segment.endTrajectory();
@@ -113,12 +113,12 @@ public class SoloAuto extends BotOpMode {
                 builder
                 .strafeToLinearHeading(leftFlower.position, leftFlower.heading)
                 .strafeToLinearHeading(
-                        new Vector2d(leftFlower.position.x + 1.25, leftFlower.position.y),
+                        new Vector2d(leftFlower.position.x + 1.5, leftFlower.position.y),
                         leftFlower.heading
                 )
                 .strafeToLinearHeading(leftFlower.position, leftFlower.heading)
                 .strafeToLinearHeading(
-                        new Vector2d(leftFlower.position.x + 1.25, leftFlower.position.y),
+                        new Vector2d(leftFlower.position.x + 1.5, leftFlower.position.y),
                         leftFlower.heading
                 )
                 .strafeToLinearHeading(leftFlower.position, leftFlower.heading)
@@ -144,7 +144,9 @@ public class SoloAuto extends BotOpMode {
                 .stopAndAdd(
                         new RaceAction(
                                 packet -> {
-                                    secondTipped |= !config.computerVision || !bot.webcam.isHiveDetected();
+                                    if (bot.webcam.isHiveDetected()) {
+                                        secondTipped = false;
+                                    }
                                     return true;
                                 },
                                 new SleepAction(0.25)
@@ -180,7 +182,7 @@ public class SoloAuto extends BotOpMode {
                         limitVelocity(20)
                 )
                 .strafeToLinearHeading(
-                        new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.25),
+                        new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.5),
                         rightFlower.heading,
                         limitVelocity(20)
                 )
@@ -189,7 +191,7 @@ public class SoloAuto extends BotOpMode {
                         limitVelocity(20)
                 )
                 .strafeToLinearHeading(
-                        new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.25),
+                        new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.5),
                         rightFlower.heading,
                         limitVelocity(20)
                 )
@@ -238,12 +240,11 @@ public class SoloAuto extends BotOpMode {
         return finishSegment(
                 builder
                 .setTangent(Math.toRadians(270))
-                .afterTime(1, () -> bot.intake.downWxyz())
-                .splineToConstantHeading(new Vector2d(-18, -41), Math.toRadians(0))
+                .splineToConstantHeading(new Vector2d(-18, -35), Math.toRadians(0))
+                .afterTime(0.3, () -> bot.intake.downWxyz())
                 .splineToConstantHeading(
                         new Vector2d(rightFlower.position.x, rightFlower.position.y + 5),
-                        Math.toRadians(270),
-                        limitVelocity(20)
+                        Math.toRadians(270)
                 )
                 .splineToLinearHeading(
                         rightFlower,
@@ -251,7 +252,7 @@ public class SoloAuto extends BotOpMode {
                         limitVelocity(20)
                 )
                 .strafeToLinearHeading(
-                        new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.25),
+                        new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.5),
                         rightFlower.heading,
                         limitVelocity(20)
                 )
@@ -260,7 +261,7 @@ public class SoloAuto extends BotOpMode {
                         limitVelocity(20)
                 )
                 .strafeToLinearHeading(
-                        new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.25),
+                        new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.5),
                         rightFlower.heading,
                         limitVelocity(20)
                 )
@@ -281,7 +282,6 @@ public class SoloAuto extends BotOpMode {
 
     @Override
     public void init() {
-        Bot.storedPose = null;
         super.init();
         if (config.computerVision) {
             bot.initWebcam(config.alliance);
@@ -326,6 +326,14 @@ public class SoloAuto extends BotOpMode {
     public void init_loop() {
         super.init_loop();
 
+        if (gamepad1.yWasPressed()) {
+            config.alliance = config.alliance == Alliance.RED ? Alliance.BLUE : Alliance.RED;
+        }
+
+        bot.display.setSolidColor(config.alliance == Alliance.RED
+                ? ColorUtils.Color.RED : ColorUtils.Color.BLUE);
+        bot.display.periodic();
+
         telemetry.addData("Solo Auto/Alliance", config.alliance);
         telemetry.addLine("Press Y to switch alliance");
 
@@ -335,10 +343,6 @@ public class SoloAuto extends BotOpMode {
         );
         telemetry.addLine("Press Up/Down to change selected flag");
         telemetry.addLine("Press X to update flag");
-
-        if (gamepad1.yWasPressed()) {
-            config.alliance = config.alliance == Alliance.RED ? Alliance.BLUE : Alliance.RED;
-        }
 
         if (gamepad1.dpadUpWasPressed()) {
             selectedFlag++;
@@ -366,6 +370,9 @@ public class SoloAuto extends BotOpMode {
     @Override
     public void start() {
         super.start();
+
+        bot.display.setSolidColor(ColorUtils.Color.NONE);
+        bot.display.periodic();
 
         bot.drive.localizer.setPose(start);
         schedule(auto);

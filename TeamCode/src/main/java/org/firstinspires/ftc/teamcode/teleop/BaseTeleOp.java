@@ -44,6 +44,7 @@ public class BaseTeleOp extends BotOpMode {
         gamepad1 = new GamepadEx(super.gamepad1);
         gamepad2 = new GamepadEx(super.gamepad2);
     }
+
     public static double driveCurve(double input) {
         return Math.pow(driveCurveGain, Math.abs(input) - 1) * input;
     }
