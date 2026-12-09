@@ -26,6 +26,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.subsystems.BotOpMode;
 import org.firstinspires.ftc.teamcode.subsystems.sensors.Webcam.Alliance;
+import org.firstinspires.ftc.teamcode.util.ColorUtils;
 import org.firstinspires.ftc.teamcode.util.CustomActions;
 
 import java.util.Arrays;
@@ -323,6 +324,14 @@ public class SoloAuto extends BotOpMode {
     public void init_loop() {
         super.init_loop();
 
+        if (gamepad1.yWasPressed()) {
+            config.alliance = config.alliance == Alliance.RED ? Alliance.BLUE : Alliance.RED;
+        }
+
+        bot.display.setSolidColor(config.alliance == Alliance.RED
+                ? ColorUtils.Color.RED : ColorUtils.Color.BLUE);
+        bot.display.periodic();
+
         telemetry.addData("Solo Auto/Alliance", config.alliance);
         telemetry.addLine("Press Y to switch alliance");
 
@@ -332,10 +341,6 @@ public class SoloAuto extends BotOpMode {
         );
         telemetry.addLine("Press Up/Down to change selected flag");
         telemetry.addLine("Press X to update flag");
-
-        if (gamepad1.yWasPressed()) {
-            config.alliance = config.alliance == Alliance.RED ? Alliance.BLUE : Alliance.RED;
-        }
 
         if (gamepad1.dpadUpWasPressed()) {
             selectedFlag++;
@@ -363,6 +368,9 @@ public class SoloAuto extends BotOpMode {
     @Override
     public void start() {
         super.start();
+
+        bot.display.setSolidColor(ColorUtils.Color.NONE);
+        bot.display.periodic();
 
         bot.drive.localizer.setPose(start);
         schedule(auto);

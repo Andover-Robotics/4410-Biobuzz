@@ -4,10 +4,8 @@ import com.acmerobotics.dashboard.config.Config;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.teleop.JudgingTeleOp;
 import org.firstinspires.ftc.teamcode.util.ColorUtils;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Config
@@ -17,7 +15,9 @@ public class Display {
     private final Turret turret;
     private final RampSensors rampSensors;
 
-    private List<ColorUtils.Color> colors = new ArrayList<>();
+    private ColorUtils.Color solidColor = ColorUtils.Color.NONE;
+
+    private boolean judgingMode;
 
     public Display(Telemetry telemetry, List<ServoEx> lights,
                    Turret turret, RampSensors rampSensors) {
@@ -27,35 +27,38 @@ public class Display {
         this.rampSensors = rampSensors;
     }
 
-    public void setColors(List<ColorUtils.Color> colors) {
-        this.colors = new ArrayList<>(colors);
-    }
-
     public void periodic() {
-        colors.clear();
+        if (solidColor != ColorUtils.Color.NONE) {
+            for (ServoEx light : lights) {
+                light.set(solidColor.getFloodlightColor());
+            }
+            return;
+        }
 
         for (int i = 0; i < rampSensors.getLength(); i++) {
             ColorUtils.Color color = ColorUtils.Color.NONE;
 
-            if (JudgingTeleOp.isRunning) {
-                if (rampSensors.hasPollen(i)) {
+            if (judgingMode) {
+                if (rampSensors.getPollenCount() > 2 || rampSensors.hasPollen(i)) {
                     color = ColorUtils.Color.YELLOW;
                 }
-
-                if (rampSensors.getPollenCount() > 2) {
-                    color = ColorUtils.Color.YELLOW;
-                }
-
             } else {
                 if (rampSensors.hasPollen(i)) {
                     color = turret.isOutOfRange() ? ColorUtils.Color.RED : ColorUtils.Color.YELLOW;
                 }
-
             }
-            lights.get(i).set(color.getFloodlightColor());
 
+            lights.get(i).set(color.getFloodlightColor());
         }
     }
 
     public void updateTelemetry() {}
+
+    public void setSolidColor(ColorUtils.Color color) {
+        solidColor = color;
+    }
+
+    public void setJudgingMode(boolean judgingMode) {
+        this.judgingMode = judgingMode;
+    }
 }

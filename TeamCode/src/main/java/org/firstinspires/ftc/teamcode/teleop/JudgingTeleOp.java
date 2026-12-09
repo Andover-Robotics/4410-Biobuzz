@@ -9,20 +9,25 @@ import org.firstinspires.ftc.teamcode.subsystems.BotOpMode;
 public class JudgingTeleOp extends BotOpMode {
     private GamepadEx gp1;
 
-    public static boolean isRunning = false;
+    @Override
+    public void init() {
+        super.init();
+        gp1 = new GamepadEx(super.gamepad1);
+
+        bot.display.setJudgingMode(true);
+    }
 
     @Override
-    public void init(){
-        gp1 = new GamepadEx(super.gamepad1);
-        super.init();
-        bot.intake.upWxyz();
-        bot.intake.closeGate();
-        isRunning = true;
+    public void start() {
+        super.start();
+
         resetToCorner(true, Side.LEFT);
     }
 
+    @Override
     public void loop(){
         super.loop();
+
         gp1.readButtons();
 
         if (gp1.getButton(GamepadKeys.Button.LEFT_BUMPER)) {
@@ -40,10 +45,5 @@ public class JudgingTeleOp extends BotOpMode {
         if (gp1.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {
             bot.intake.toggleWxyz();
         }
-    }
-
-    @Override
-    public void stop() {
-        isRunning = false;
     }
 }
