@@ -144,7 +144,8 @@ public class SoloAuto extends BotOpMode {
                 .stopAndAdd(
                         new RaceAction(
                                 packet -> {
-                                    secondTipped |= !config.computerVision || !bot.webcam.isHiveDetected();
+                                    secondTipped |= !config.computerVision
+                                            || (!bot.webcam.isHiveDetected() || bot.webcam.isTipping());
                                     return true;
                                 },
                                 new SleepAction(0.25)

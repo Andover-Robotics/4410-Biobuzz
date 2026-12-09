@@ -54,8 +54,8 @@ public class Display {
 
     public void updateTelemetry() {}
 
-    public void setSolidColor(ColorUtils.Color color) {
-        solidColor = color;
+    public void setSolidColor(ColorUtils.Color solidColor) {
+        this.solidColor = solidColor;
     }
 
     public void setJudgingMode(boolean judgingMode) {

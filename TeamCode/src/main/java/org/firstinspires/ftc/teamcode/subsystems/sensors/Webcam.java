@@ -107,6 +107,7 @@ public class Webcam {
                 centerSpeed < hiveUpVelocityTolerance,
                 hiveUpDebounceTime, 0
         );
+
         tipDebouncer.periodic(
                 Double.isNaN(centerSpeed) || centerSpeed > tipVelocityTolerance,
                 tipDebounceTime, 0
