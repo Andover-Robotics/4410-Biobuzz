@@ -1,10 +1,13 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
+import com.acmerobotics.roadrunner.Pose2d;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
 import org.firstinspires.ftc.teamcode.subsystems.BotOpMode;
+import org.firstinspires.ftc.teamcode.subsystems.Turret;
+
 @TeleOp(name = "Judging")
 public class JudgingTeleOp extends BotOpMode {
     private GamepadEx gp1;
@@ -21,7 +24,7 @@ public class JudgingTeleOp extends BotOpMode {
     public void start() {
         super.start();
 
-        resetToCorner(true, Side.LEFT);
+        bot.drive.localizer.setPose(new Pose2d(Turret.frontTarget.x, Turret.frontTarget.y - 20, Math.toRadians(90)));
     }
 
     @Override

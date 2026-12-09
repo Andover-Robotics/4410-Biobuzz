@@ -20,10 +20,10 @@ public class Webcam {
         BLUE
     }
 
-    public static double hiveUpVelocityTolerance = 10.0;
-    public static double hiveUpDebounceTime = 50;
-    public static double tipVelocityTolerance = 10.0;
-    public static double tipDebounceTime = 50;
+    public static double hiveUpVelocityTolerance = 7.0;
+    public static double hiveUpDebounceTime = 100;
+    public static double tipVelocityTolerance = 7.0;
+    public static double tipDebounceTime = 100;
 
     private final Telemetry telemetry;
     private final AprilTagProcessor aprilTagProcessor;
@@ -35,6 +35,8 @@ public class Webcam {
     private AprilTagSingleDetection previousTag;
 
     private boolean hiveDetected = false;
+
+    private double centerSpeed = Double.NaN;
 
     public Webcam(Telemetry telemetry, AprilTagProcessor aprilTagProcessor, Alliance alliance) {
         this.telemetry = telemetry;
@@ -85,9 +87,7 @@ public class Webcam {
 
         AprilTagSingleDetection tag = findTag(detections);
 
-        if (tag != null) {
-            hiveDetected = true;
-        }
+        hiveDetected = tag != null;
 
         if (tag != null && previousTag != null) {
             if (tag.frameAcquisitionNanoTime <= previousTag.frameAcquisitionNanoTime) {
@@ -95,7 +95,7 @@ public class Webcam {
             }
         }
 
-        double centerSpeed = Double.NaN;
+        centerSpeed = Double.NaN;
         if (tag != null && previousTag != null && tag.id == previousTag.id) {
             double deltaTime = (tag.frameAcquisitionNanoTime - previousTag.frameAcquisitionNanoTime)
                     * 1e-9;
@@ -127,6 +127,7 @@ public class Webcam {
         telemetry.addData("Webcam/Hive detected", isHiveDetected());
         telemetry.addData("Webcam/Hive up", isHiveUp());
         telemetry.addData("Webcam/Hive tipping", isTipping());
+        telemetry.addData("Webcam/Hive speed", centerSpeed);
     }
 
     public boolean isHiveDetected() {
@@ -139,5 +140,9 @@ public class Webcam {
 
     public boolean isTipping() {
         return tipDebouncer.getState();
+    }
+
+    public double getCenterSpeed() {
+        return centerSpeed;
     }
 }

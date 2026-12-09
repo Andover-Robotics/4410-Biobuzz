@@ -46,7 +46,7 @@ public class SoloAuto extends BotOpMode {
     private int selectedFlag = 0;
     private final AutoConfig config = new AutoConfig();
 
-    private boolean secondTipped = false;
+    private boolean secondTipped = true;
 
     private Action finishSegment(TrajectoryActionBuilder segment) {
         segment = segment.endTrajectory();
@@ -113,12 +113,12 @@ public class SoloAuto extends BotOpMode {
                 builder
                 .strafeToLinearHeading(leftFlower.position, leftFlower.heading)
                 .strafeToLinearHeading(
-                        new Vector2d(leftFlower.position.x + 1.25, leftFlower.position.y),
+                        new Vector2d(leftFlower.position.x + 1.5, leftFlower.position.y),
                         leftFlower.heading
                 )
                 .strafeToLinearHeading(leftFlower.position, leftFlower.heading)
                 .strafeToLinearHeading(
-                        new Vector2d(leftFlower.position.x + 1.25, leftFlower.position.y),
+                        new Vector2d(leftFlower.position.x + 1.5, leftFlower.position.y),
                         leftFlower.heading
                 )
                 .strafeToLinearHeading(leftFlower.position, leftFlower.heading)
@@ -144,8 +144,9 @@ public class SoloAuto extends BotOpMode {
                 .stopAndAdd(
                         new RaceAction(
                                 packet -> {
-                                    secondTipped |= !config.computerVision
-                                            || (!bot.webcam.isHiveDetected() || bot.webcam.isTipping());
+                                    if (bot.webcam.isHiveDetected()) {
+                                        secondTipped = false;
+                                    }
                                     return true;
                                 },
                                 new SleepAction(0.25)
@@ -181,7 +182,7 @@ public class SoloAuto extends BotOpMode {
                         limitVelocity(20)
                 )
                 .strafeToLinearHeading(
-                        new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.25),
+                        new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.5),
                         rightFlower.heading,
                         limitVelocity(20)
                 )
@@ -190,7 +191,7 @@ public class SoloAuto extends BotOpMode {
                         limitVelocity(20)
                 )
                 .strafeToLinearHeading(
-                        new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.25),
+                        new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.5),
                         rightFlower.heading,
                         limitVelocity(20)
                 )
@@ -251,7 +252,7 @@ public class SoloAuto extends BotOpMode {
                         limitVelocity(20)
                 )
                 .strafeToLinearHeading(
-                        new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.25),
+                        new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.5),
                         rightFlower.heading,
                         limitVelocity(20)
                 )
@@ -260,7 +261,7 @@ public class SoloAuto extends BotOpMode {
                         limitVelocity(20)
                 )
                 .strafeToLinearHeading(
-                        new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.25),
+                        new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.5),
                         rightFlower.heading,
                         limitVelocity(20)
                 )
