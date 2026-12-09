@@ -24,7 +24,6 @@ import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.VelConstraint;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
-import org.firstinspires.ftc.teamcode.subsystems.Bot;
 import org.firstinspires.ftc.teamcode.subsystems.BotOpMode;
 import org.firstinspires.ftc.teamcode.subsystems.sensors.Webcam.Alliance;
 import org.firstinspires.ftc.teamcode.util.CustomActions;
@@ -280,7 +279,6 @@ public class SoloAuto extends BotOpMode {
 
     @Override
     public void init() {
-        Bot.storedPose = null;
         super.init();
         if (config.computerVision) {
             bot.initWebcam(config.alliance);

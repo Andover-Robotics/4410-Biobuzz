@@ -37,7 +37,6 @@ public class Bot {
     public Webcam webcam;
 
     private VisionPortal visionPortal;
-    public static Pose2d storedPose = null;
 
     public Bot(HardwareMap hardwareMap, Telemetry telemetry) {
         this.hardwareMap = hardwareMap;
@@ -60,10 +59,7 @@ public class Bot {
                 new ServoEx(hardwareMap, "wxyz"),
                 rampSensors);
 
-        drive = new MecanumDrive(hardwareMap, new Pose2d(0, 0, 0));
-        if (storedPose != null) {
-            drive.localizer.setPose(storedPose);
-        }
+        drive = new MecanumDrive(hardwareMap);
 
         turret = new Turret(telemetry, drive.localizer,
                 new ServoEx(hardwareMap, "turret1"),
@@ -148,8 +144,6 @@ public class Bot {
         telemetry.addData("Bot/X", pose.position.x);
         telemetry.addData("Bot/Y", pose.position.y);
         telemetry.addData("Bot/Heading", Math.toDegrees(pose.heading.toDouble()));
-
-        storedPose = pose;
 
         intake.updateTelemetry();
         rampSensors.updateTelemetry();
