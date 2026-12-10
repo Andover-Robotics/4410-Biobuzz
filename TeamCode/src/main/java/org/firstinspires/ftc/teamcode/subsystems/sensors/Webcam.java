@@ -24,7 +24,7 @@ public class Webcam {
     public static double hiveUpDebounceTime = 100;
     public static double tipVelocityTolerance = 7.0;
     public static double tipDebounceTime = 100;
-    public static double velocityFilterTimeConstant = 75;
+    public static double velocityFilterTimeConstant = 50;
 
     private final Telemetry telemetry;
     private final AprilTagProcessor aprilTagProcessor;

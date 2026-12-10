@@ -8,7 +8,7 @@ import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import org.firstinspires.ftc.teamcode.subsystems.BotOpMode;
 import org.firstinspires.ftc.teamcode.subsystems.Turret;
 
-@TeleOp(name = "Judging")
+@TeleOp(name = "Judging", group = "TeleOp")
 public class JudgingTeleOp extends BotOpMode {
     private GamepadEx gp1;
 
