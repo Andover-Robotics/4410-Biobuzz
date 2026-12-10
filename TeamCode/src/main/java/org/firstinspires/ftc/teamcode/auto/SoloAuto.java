@@ -12,7 +12,9 @@ import static org.firstinspires.ftc.teamcode.auto.Poses.shoot4;
 import static org.firstinspires.ftc.teamcode.auto.Poses.shoot5;
 import static org.firstinspires.ftc.teamcode.auto.Poses.start;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.Action;
+import com.acmerobotics.roadrunner.InstantAction;
 import com.acmerobotics.roadrunner.MinVelConstraint;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.RaceAction;
@@ -23,6 +25,7 @@ import com.acmerobotics.roadrunner.TranslationalVelConstraint;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.VelConstraint;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.subsystems.BotOpMode;
 import org.firstinspires.ftc.teamcode.subsystems.sensors.Webcam.Alliance;
@@ -32,6 +35,7 @@ import org.firstinspires.ftc.teamcode.util.CustomActions;
 import java.util.Arrays;
 
 @Autonomous(name = "Solo Auto", group = "Auto")
+@Config
 public class SoloAuto extends BotOpMode {
     private Action auto;
     private TrajectoryActionBuilder builder;
@@ -46,7 +50,49 @@ public class SoloAuto extends BotOpMode {
     private int selectedFlag = 0;
     private final AutoConfig config = new AutoConfig();
 
-    private boolean secondTipped = true;
+    private enum HiveState {
+        UNKNOWN,
+        STANDING,
+        TIPPED
+    }
+
+    private HiveState secondHiveState = HiveState.UNKNOWN;
+    private boolean hiveTipFlashActive = false;
+    private final ElapsedTime hiveTipFlashTimer = new ElapsedTime();
+
+    public Action detectSecondHive() {
+        return new SequentialAction(
+                new InstantAction(() -> {
+                    secondHiveState = HiveState.UNKNOWN;
+
+                    if (config.computerVision && bot.webcam != null) {
+                        bot.webcam.reset();
+                    }
+                }),
+                new RaceAction(
+                        packet -> {
+                            if (!config.computerVision || bot.webcam == null) {
+                                return false;
+                            }
+                            if (bot.webcam.isHiveUp()) {
+                                secondHiveState = HiveState.STANDING;
+                            } else if (bot.webcam.isTipping()) {
+                                secondHiveState = HiveState.TIPPED;
+                            }
+                            return true;
+                        },
+                        new SleepAction(0.25)
+                ),
+                new InstantAction(() -> {
+                    if (secondHiveState == HiveState.TIPPED) {
+                        hiveTipFlashActive = true;
+                        hiveTipFlashTimer.reset();
+                        bot.display.setSolidColor(ColorUtils.Color.GREEN);
+                        bot.display.periodic();
+                    }
+                })
+        );
+    }
 
     private Action finishSegment(TrajectoryActionBuilder segment) {
         segment = segment.endTrajectory();
@@ -141,17 +187,7 @@ public class SoloAuto extends BotOpMode {
                         Math.toRadians(270),
                         limitVelocity(30)
                 )
-                .stopAndAdd(
-                        new RaceAction(
-                                packet -> {
-                                    if (bot.webcam.isHiveDetected()) {
-                                        secondTipped = false;
-                                    }
-                                    return true;
-                                },
-                                new SleepAction(0.25)
-                        )
-                )
+                .stopAndAdd(detectSecondHive())
         );
     }
 
@@ -315,7 +351,7 @@ public class SoloAuto extends BotOpMode {
         auto = new SequentialAction(
                 opening,
                 new CustomActions.IfElseAction(
-                        () -> secondTipped,
+                        () -> secondHiveState != HiveState.STANDING,
                         tippedHive,
                         standingHive
                 )
@@ -328,6 +364,9 @@ public class SoloAuto extends BotOpMode {
 
         if (gamepad1.yWasPressed()) {
             config.alliance = config.alliance == Alliance.RED ? Alliance.BLUE : Alliance.RED;
+            if (bot.webcam != null) {
+                bot.webcam.setAlliance(config.alliance);
+            }
         }
 
         bot.display.setSolidColor(config.alliance == Alliance.RED
@@ -362,6 +401,11 @@ public class SoloAuto extends BotOpMode {
             switch (selectedFlag) {
                 case 0:
                     config.computerVision = !config.computerVision;
+                    if (config.computerVision) {
+                        bot.initWebcam(config.alliance);
+                    } else {
+                        bot.closeWebcam();
+                    }
                     break;
             }
         }
@@ -376,5 +420,17 @@ public class SoloAuto extends BotOpMode {
 
         bot.drive.localizer.setPose(start);
         schedule(auto);
+    }
+
+    @Override
+    public void loop() {
+        if (hiveTipFlashActive && hiveTipFlashTimer.milliseconds() >= 1000) {
+            bot.display.setSolidColor(ColorUtils.Color.NONE);
+            hiveTipFlashActive = false;
+        }
+
+        telemetry.addData("Solo Auto/Second hive", secondHiveState);
+
+        super.loop();
     }
 }
