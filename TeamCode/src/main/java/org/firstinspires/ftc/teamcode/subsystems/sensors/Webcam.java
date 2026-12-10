@@ -20,10 +20,11 @@ public class Webcam {
         BLUE
     }
 
-    public static double hiveUpVelocityTolerance = 7.0;
+    public static double hiveUpVelocityTolerance = 5.0;
     public static double hiveUpDebounceTime = 100;
     public static double tipVelocityTolerance = 7.0;
     public static double tipDebounceTime = 100;
+    public static double velocityFilterTimeConstant = 75;
 
     private final Telemetry telemetry;
     private final AprilTagProcessor aprilTagProcessor;
@@ -37,6 +38,9 @@ public class Webcam {
     private boolean hiveDetected = false;
 
     private double centerSpeed = Double.NaN;
+    private double rawCenterSpeed = Double.NaN;
+    private double filteredVelocityX;
+    private double filteredVelocityY;
 
     public Webcam(Telemetry telemetry, AprilTagProcessor aprilTagProcessor, Alliance alliance) {
         this.telemetry = telemetry;
@@ -95,12 +99,21 @@ public class Webcam {
             }
         }
 
-        centerSpeed = Double.NaN;
         if (tag != null && previousTag != null && tag.id == previousTag.id) {
             double deltaTime = (tag.frameAcquisitionNanoTime - previousTag.frameAcquisitionNanoTime)
                     * 1e-9;
-            centerSpeed = Math.hypot(tag.center.x - previousTag.center.x,
-                    tag.center.y - previousTag.center.y) / deltaTime;
+            double velocityX = (tag.center.x - previousTag.center.x) / deltaTime;
+            double velocityY = (tag.center.y - previousTag.center.y) / deltaTime;
+            rawCenterSpeed = Math.hypot(velocityX, velocityY);
+
+            double alpha = Double.isFinite(velocityFilterTimeConstant)
+                    && velocityFilterTimeConstant > 0
+                    ? -Math.expm1(-deltaTime * 1000 / velocityFilterTimeConstant) : 1;
+            filteredVelocityX += alpha * (velocityX - filteredVelocityX);
+            filteredVelocityY += alpha * (velocityY - filteredVelocityY);
+            centerSpeed = Math.hypot(filteredVelocityX, filteredVelocityY);
+        } else {
+            resetVelocity();
         }
 
         hiveUpDebouncer.periodic(
@@ -109,7 +122,7 @@ public class Webcam {
         );
 
         tipDebouncer.periodic(
-                Double.isNaN(centerSpeed) || centerSpeed > tipVelocityTolerance,
+                tag == null || (Double.isFinite(centerSpeed) && centerSpeed > tipVelocityTolerance),
                 tipDebounceTime, 0
         );
 
@@ -118,8 +131,17 @@ public class Webcam {
 
     public void reset() {
         previousTag = null;
+        hiveDetected = false;
+        resetVelocity();
         hiveUpDebouncer.periodic(false, 0, 0);
         tipDebouncer.periodic(false, 0, 0);
+    }
+
+    private void resetVelocity() {
+        centerSpeed = Double.NaN;
+        rawCenterSpeed = Double.NaN;
+        filteredVelocityX = 0;
+        filteredVelocityY = 0;
     }
 
     public void updateTelemetry() {
@@ -128,6 +150,7 @@ public class Webcam {
         telemetry.addData("Webcam/Hive up", isHiveUp());
         telemetry.addData("Webcam/Hive tipping", isTipping());
         telemetry.addData("Webcam/Hive speed", centerSpeed);
+        telemetry.addData("Webcam/Hive raw speed", rawCenterSpeed);
     }
 
     public boolean isHiveDetected() {
@@ -144,5 +167,9 @@ public class Webcam {
 
     public double getCenterSpeed() {
         return centerSpeed;
+    }
+
+    public double getRawCenterSpeed() {
+        return rawCenterSpeed;
     }
 }

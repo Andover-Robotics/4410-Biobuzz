@@ -7,6 +7,7 @@ public final class ColorUtils {
         // https://www.gobilda.com/rgb-indicator-light-pwm-controlled/
         YELLOW(0.384f),
         RED(0.280f),
+        GREEN(0.500f),
         BLUE(0.611f),
         NONE(0.000f);
 
