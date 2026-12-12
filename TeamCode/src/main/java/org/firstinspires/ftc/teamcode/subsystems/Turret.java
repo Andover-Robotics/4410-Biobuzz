@@ -11,8 +11,8 @@ import org.firstinspires.ftc.teamcode.auto.config.Localizer;
 
 @Config
 public class Turret {
-    public static Vector2d frontTarget = new Vector2d(-12, -10);
-    public static Vector2d backTarget = new Vector2d(12, -10);
+    public static Vector2d leftTarget = new Vector2d(-12, -13);
+    public static Vector2d rightTarget = new Vector2d(12, -10);
     private Vector2d aimPoint;
 
     public static double shooterOffsetX = -0.726;
@@ -127,7 +127,7 @@ public class Turret {
             outOfRange = true;
         }
 
-        return x > 0 ? backTarget : frontTarget;
+        return x > 0 ? rightTarget : leftTarget;
     }
 
     private static Vector2d applyVelocityCompensation(

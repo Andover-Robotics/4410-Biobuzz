@@ -24,7 +24,7 @@ public class JudgingTeleOp extends BotOpMode {
     public void start() {
         super.start();
 
-        bot.drive.localizer.setPose(new Pose2d(Turret.frontTarget.x, Turret.frontTarget.y - 20, Math.toRadians(90)));
+        bot.drive.localizer.setPose(new Pose2d(Turret.rightTarget.x, Turret.rightTarget.y - 20, Math.toRadians(180)));
     }
 
     @Override

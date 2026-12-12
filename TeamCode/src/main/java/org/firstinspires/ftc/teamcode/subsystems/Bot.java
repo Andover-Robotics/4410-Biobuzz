@@ -86,8 +86,6 @@ public class Bot {
     }
 
     public void init() {
-        intake.closeGate();
-        intake.upWxyz();
     }
 
     public void initWebcam(Webcam.Alliance alliance) {
