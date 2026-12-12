@@ -75,6 +75,8 @@ public class BaseTeleOp extends BotOpMode {
     @Override
     public void start() {
         super.start();
+        bot.intake.upWxyz();
+        bot.intake.closeGate();
 
         resetToCorner(true, selectedSide);
         selectedShootSide = bot.drive.localizer.getPose().position.x < 0 ? Side.LEFT : Side.RIGHT;
@@ -154,7 +156,7 @@ public class BaseTeleOp extends BotOpMode {
                 && canControlShooter
                 && hasBall
                 && inRange
-                && botSettledDebouncer.getState()
+                && botSettledDebouncer.getState()//bot.turret.getDistanceToGoalRate() < maxAutoShootGoalRate
                 && (isSolo || (selectedShootSide == (pose.position.x < 0 ? Side.LEFT : Side.RIGHT)));
 
         if (autoShoot) {
@@ -166,6 +168,11 @@ public class BaseTeleOp extends BotOpMode {
         telemetry.addData("Auto shoot/Enabled", autoShootEnabled);
         telemetry.addData("Auto shoot/Side", selectedShootSide);
         telemetry.addData("Auto shoot/Can shoot", autoShoot);
+        Side poseSide = pose.position.x < 0 ? Side.LEFT : Side.RIGHT;
+        telemetry.addData("Auto shoot/Pose X", pose.position.x);
+        telemetry.addData("Auto shoot/Pose Side", poseSide);
+        telemetry.addData("Auto shoot/Selected Side", selectedShootSide);
+        telemetry.addData("Auto shoot/Side Matches", selectedShootSide == poseSide);
 
         if (operator.wasJustPressed(Button.X)) {
             schedule(bot.shooter.shootPollen(1));
