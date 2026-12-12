@@ -14,6 +14,8 @@ import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.ExposureControl;
+import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.GainControl;
 import org.firstinspires.ftc.teamcode.auto.config.MecanumDrive;
 import org.firstinspires.ftc.teamcode.subsystems.sensors.Webcam;
 import org.firstinspires.ftc.vision.VisionPortal;
@@ -21,6 +23,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagLibrary;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 @Config
 public class Bot {
@@ -36,7 +39,7 @@ public class Bot {
     public final Shooter shooter;
     public Webcam webcam;
 
-    private VisionPortal visionPortal;
+    public VisionPortal visionPortal;
 
     public Bot(HardwareMap hardwareMap, Telemetry telemetry) {
         this.hardwareMap = hardwareMap;
@@ -99,6 +102,7 @@ public class Bot {
         visionPortal = VisionPortal.easyCreateWithDefaults(
                 hardwareMap.get(WebcamName.class, "Webcam 1"), processor);
         webcam = new Webcam(telemetry, processor, alliance);
+
     }
 
     public void closeWebcam() {

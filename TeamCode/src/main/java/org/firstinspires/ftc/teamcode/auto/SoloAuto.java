@@ -27,12 +27,17 @@ import com.acmerobotics.roadrunner.VelConstraint;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.ExposureControl;
+import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.GainControl;
 import org.firstinspires.ftc.teamcode.subsystems.BotOpMode;
+import org.firstinspires.ftc.teamcode.subsystems.sensors.Webcam;
 import org.firstinspires.ftc.teamcode.subsystems.sensors.Webcam.Alliance;
 import org.firstinspires.ftc.teamcode.util.ColorUtils;
 import org.firstinspires.ftc.teamcode.util.CustomActions;
+import org.firstinspires.ftc.vision.VisionPortal;
 
 import java.util.Arrays;
+import java.util.concurrent.TimeUnit;
 
 @Autonomous(name = "Solo Auto", group = "Auto")
 @Config
@@ -357,10 +362,25 @@ public class SoloAuto extends BotOpMode {
                 )
         );
     }
-
+    boolean camUp = false;
     @Override
     public void init_loop() {
+        if(!camUp){
+            if(bot.visionPortal.getCameraState() == VisionPortal.CameraState.STREAMING){
+                ExposureControl exposureControl = bot.visionPortal.getCameraControl(ExposureControl.class);
+                GainControl gainControl = bot.visionPortal.getCameraControl(GainControl.class);
+
+                if (exposureControl.getMode() != ExposureControl.Mode.Manual) {
+                    exposureControl.setMode(ExposureControl.Mode.Manual);
+                }
+                // Set exposure duration (example: 15 ms to reduce motion blur)
+                exposureControl.setExposure(250, TimeUnit.NANOSECONDS);
+                gainControl.setGain(64);
+                camUp = true;
+            }
+        }
         super.init_loop();
+
 
         if (gamepad1.yWasPressed()) {
             config.alliance = config.alliance == Alliance.RED ? Alliance.BLUE : Alliance.RED;
