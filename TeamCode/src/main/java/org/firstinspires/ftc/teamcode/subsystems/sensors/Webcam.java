@@ -34,6 +34,7 @@ public class Webcam {
 
     private Alliance alliance;
     private AprilTagSingleDetection previousTag;
+    private long resetNanoTime;
 
     private boolean hiveDetected = false;
 
@@ -46,6 +47,7 @@ public class Webcam {
         this.telemetry = telemetry;
         this.aprilTagProcessor = aprilTagProcessor;
         this.alliance = alliance;
+        reset();
     }
 
     public void setAlliance(Alliance alliance) {
@@ -89,15 +91,19 @@ public class Webcam {
             return;
         }
 
-        AprilTagSingleDetection tag = findTag(detections);
+        if (!detections.isEmpty() && detections.get(0).frameAcquisitionNanoTime <= resetNanoTime) {
+            return;
+        }
 
-        hiveDetected = tag != null;
+        AprilTagSingleDetection tag = findTag(detections);
 
         if (tag != null && previousTag != null) {
             if (tag.frameAcquisitionNanoTime <= previousTag.frameAcquisitionNanoTime) {
                 return;
             }
         }
+
+        hiveDetected = tag != null;
 
         if (tag != null && previousTag != null && tag.id == previousTag.id) {
             double deltaTime = (tag.frameAcquisitionNanoTime - previousTag.frameAcquisitionNanoTime)
@@ -130,11 +136,13 @@ public class Webcam {
     }
 
     public void reset() {
+        resetNanoTime = System.nanoTime();
+        aprilTagProcessor.getFreshDetections();
         previousTag = null;
         hiveDetected = false;
         resetVelocity();
-        hiveUpDebouncer.periodic(false, 0, 0);
-        tipDebouncer.periodic(false, 0, 0);
+        hiveUpDebouncer.reset();
+        tipDebouncer.reset();
     }
 
     private void resetVelocity() {
