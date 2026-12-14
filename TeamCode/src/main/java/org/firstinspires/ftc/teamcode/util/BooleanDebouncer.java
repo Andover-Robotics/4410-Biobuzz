@@ -7,6 +7,12 @@ public class BooleanDebouncer {
     private boolean state;
     private boolean observedState;
 
+    public void reset() {
+        state = false;
+        observedState = false;
+        stateTimer.reset();
+    }
+
     public void periodic(boolean input, double trueDebounceMs, double falseDebounceMs) {
         if (input != observedState) {
             observedState = input;

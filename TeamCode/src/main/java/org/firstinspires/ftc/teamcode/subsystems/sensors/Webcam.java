@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.subsystems.sensors;
 import com.acmerobotics.dashboard.config.Config;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.util.BooleanDebouncer;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterMetadata;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
@@ -20,19 +21,20 @@ public class Webcam {
         BLUE
     }
 
-    public static double hiveUpVelocityTolerance = 5.0;
+    public static double hiveUpVelocityTolerance = 5;
     public static double hiveUpDebounceTime = 100;
-    public static double tipVelocityTolerance = 7.0;
+    public static double tipVelocityTolerance = 5;
     public static double tipDebounceTime = 100;
     public static double velocityFilterTimeConstant = 50;
 
     private final Telemetry telemetry;
     private final AprilTagProcessor aprilTagProcessor;
+    private final Turret turret;
     private final AprilTagLibrary hiveLibrary = AprilTagGameDatabase.getBioBuzzTagLibrary();
     private final BooleanDebouncer hiveUpDebouncer = new BooleanDebouncer();
     private final BooleanDebouncer tipDebouncer = new BooleanDebouncer();
 
-    private Alliance alliance;
+    public static Alliance alliance = Alliance.BLUE;
     private AprilTagSingleDetection previousTag;
     private long resetNanoTime;
 
@@ -43,18 +45,11 @@ public class Webcam {
     private double filteredVelocityX;
     private double filteredVelocityY;
 
-    public Webcam(Telemetry telemetry, AprilTagProcessor aprilTagProcessor, Alliance alliance) {
+    public Webcam(Telemetry telemetry, AprilTagProcessor aprilTagProcessor, Turret turret) {
         this.telemetry = telemetry;
         this.aprilTagProcessor = aprilTagProcessor;
-        this.alliance = alliance;
+        this.turret = turret;
         reset();
-    }
-
-    public void setAlliance(Alliance alliance) {
-        if (this.alliance != alliance) {
-            this.alliance = alliance;
-            reset();
-        }
     }
 
     private AprilTagSingleDetection findTag(List<AprilTagDetection> detections) {
@@ -117,18 +112,23 @@ public class Webcam {
                     ? -Math.expm1(-deltaTime * 1000 / velocityFilterTimeConstant) : 1;
             filteredVelocityX += alpha * (velocityX - filteredVelocityX);
             filteredVelocityY += alpha * (velocityY - filteredVelocityY);
-            centerSpeed = Math.hypot(filteredVelocityX, filteredVelocityY);
+
+            if (filteredVelocityY < 0) {
+                centerSpeed = 0;
+            } else {
+                centerSpeed = Math.hypot(filteredVelocityX, filteredVelocityY);
+            }
         } else {
             resetVelocity();
         }
 
         hiveUpDebouncer.periodic(
-                centerSpeed < hiveUpVelocityTolerance,
+                turret.isStill() && centerSpeed < hiveUpVelocityTolerance,
                 hiveUpDebounceTime, 0
         );
 
         tipDebouncer.periodic(
-                tag == null || (Double.isFinite(centerSpeed) && centerSpeed > tipVelocityTolerance),
+                turret.isStill() && (tag == null || (Double.isFinite(centerSpeed) && centerSpeed > tipVelocityTolerance)),
                 tipDebounceTime, 0
         );
 

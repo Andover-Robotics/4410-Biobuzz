@@ -27,16 +27,13 @@ import com.acmerobotics.roadrunner.VelConstraint;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.ExposureControl;
-import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.GainControl;
 import org.firstinspires.ftc.teamcode.subsystems.BotOpMode;
+import org.firstinspires.ftc.teamcode.subsystems.sensors.Webcam;
 import org.firstinspires.ftc.teamcode.subsystems.sensors.Webcam.Alliance;
 import org.firstinspires.ftc.teamcode.util.ColorUtils;
 import org.firstinspires.ftc.teamcode.util.CustomActions;
-import org.firstinspires.ftc.vision.VisionPortal;
 
 import java.util.Arrays;
-import java.util.concurrent.TimeUnit;
 
 @Autonomous(name = "Solo Auto", group = "Auto")
 @Config
@@ -48,7 +45,6 @@ public class SoloAuto extends BotOpMode {
         public static final int NUM_FLAGS = 1;
 
         public boolean computerVision = true;
-        public Alliance alliance = Alliance.RED;
     }
 
     private int selectedFlag = 0;
@@ -85,7 +81,7 @@ public class SoloAuto extends BotOpMode {
                             }
                             return true;
                         },
-                        new SleepAction(0.75)
+                        new SleepAction(1.5)
                 ),
                 new InstantAction(() -> {
                     if (secondHiveState == HiveState.TIPPED) {
@@ -125,6 +121,8 @@ public class SoloAuto extends BotOpMode {
     public Action firstShot() {
         return finishSegment(
                 builder
+                .stopAndAdd(() -> bot.intake.upWxyz())
+                .stopAndAdd(() -> bot.intake.closeGate())
                 .stopAndAdd(() -> bot.shooter.enable())
                 .stopAndAdd(() -> bot.intake.intake())
                 .strafeTo(shoot1.position)
@@ -142,7 +140,6 @@ public class SoloAuto extends BotOpMode {
                         limitVelocity(30)
                 )
                 .strafeToLinearHeading(garden.position, garden.heading)
-                .stopAndAdd(delayUntilFull(0.1))
         );
     }
 
@@ -150,9 +147,9 @@ public class SoloAuto extends BotOpMode {
         return finishSegment(
                 builder
                 .setTangent(Math.toRadians(160))
-                .splineToSplineHeading(new Pose2d(24, -41, Math.toRadians(180)), Math.toRadians(180))
+                .splineToSplineHeading(new Pose2d(24, -42, Math.toRadians(180)), Math.toRadians(180))
                 .afterTime(1, () -> bot.intake.downWxyz())
-                .splineToConstantHeading(new Vector2d(-24, -41), Math.toRadians(180))
+                .splineToConstantHeading(new Vector2d(-24, -42), Math.toRadians(180))
                 .splineToConstantHeading(shoot2.position, Math.toRadians(135))
                 .stopAndAdd(bot.shooter.shootPollen(4))
         );
@@ -161,11 +158,6 @@ public class SoloAuto extends BotOpMode {
     public Action leftFlowerAndThirdShot() {
         return finishSegment(
                 builder
-                .strafeToLinearHeading(leftFlower.position, leftFlower.heading)
-                .strafeToLinearHeading(
-                        new Vector2d(leftFlower.position.x + 1.5, leftFlower.position.y),
-                        leftFlower.heading
-                )
                 .strafeToLinearHeading(leftFlower.position, leftFlower.heading)
                 .strafeToLinearHeading(
                         new Vector2d(leftFlower.position.x + 1.5, leftFlower.position.y),
@@ -191,7 +183,6 @@ public class SoloAuto extends BotOpMode {
                         Math.toRadians(270),
                         limitVelocity(30)
                 )
-                .stopAndAdd(delayUntilFull(0.25))
         );
     }
 
@@ -199,8 +190,8 @@ public class SoloAuto extends BotOpMode {
         return finishSegment(
                 builder
                 .setTangent(Math.toRadians(180))
-                .splineToSplineHeading(new Pose2d(-18, -41, Math.toRadians(270)), Math.toRadians(0))
-                .splineToConstantHeading(new Vector2d(24, -41), Math.toRadians(0))
+                .splineToSplineHeading(new Pose2d(-18, -42, Math.toRadians(270)), Math.toRadians(0))
+                .splineToConstantHeading(new Vector2d(24, -42), Math.toRadians(0))
                 .splineToConstantHeading(shoot4.position, Math.toRadians(45))
                 .stopAndAdd(bot.shooter.shootPollen(4))
         );
@@ -212,9 +203,8 @@ public class SoloAuto extends BotOpMode {
                 .setTangent(Math.toRadians(225))
                 .afterTime(0.01, () -> bot.intake.downWxyz())
                 .splineToLinearHeading(
-                        new Pose2d(rightFlower.position.x, rightFlower.position.y + 5, rightFlower.heading.log()),
-                        Math.toRadians(270),
-                        limitVelocity(20)
+                        new Pose2d(rightFlower.position.x, rightFlower.position.y + 7.5, rightFlower.heading.log()),
+                        Math.toRadians(270)
                 )
                 .splineToLinearHeading(
                         rightFlower,
@@ -230,18 +220,9 @@ public class SoloAuto extends BotOpMode {
                         rightFlower.position, rightFlower.heading,
                         limitVelocity(20)
                 )
-                .strafeToLinearHeading(
-                        new Vector2d(rightFlower.position.x, rightFlower.position.y + 1.5),
-                        rightFlower.heading,
-                        limitVelocity(20)
-                )
-                .strafeToLinearHeading(
-                        rightFlower.position, rightFlower.heading,
-                        limitVelocity(20)
-                )
                 .setTangent(Math.toRadians(90))
                 .splineToLinearHeading(
-                        new Pose2d(rightFlower.position.x, rightFlower.position.y + 5, rightFlower.heading.log()),
+                        new Pose2d(rightFlower.position.x, rightFlower.position.y + 7.5, rightFlower.heading.log()),
                         Math.toRadians(90)
                 )
                 .afterTime(0.5, () -> bot.intake.upWxyz())
@@ -254,7 +235,7 @@ public class SoloAuto extends BotOpMode {
         return finishSegment(
                 builder
                 .setTangent(Math.toRadians(225))
-                .splineToSplineHeading(new Pose2d(24, -48, Math.toRadians(0)), Math.toRadians(225))
+                .splineToSplineHeading(new Pose2d(24, -48, Math.toRadians(0)), Math.toRadians(180))
                 .splineToConstantHeading(
                         park.position,
                         Math.toRadians(180),
@@ -323,7 +304,7 @@ public class SoloAuto extends BotOpMode {
     public void init() {
         super.init();
         if (config.computerVision) {
-            bot.initWebcam(config.alliance);
+            bot.initWebcam();
         }
         bot.drive.localizer.setPose(start);
         builder = bot.drive.actionBuilder(start);
@@ -354,7 +335,7 @@ public class SoloAuto extends BotOpMode {
         auto = new SequentialAction(
                 opening,
                 new CustomActions.IfElseAction(
-                        () -> secondHiveState != HiveState.STANDING,
+                        () -> secondHiveState == HiveState.TIPPED,
                         tippedHive,
                         standingHive
                 )
@@ -366,17 +347,14 @@ public class SoloAuto extends BotOpMode {
         super.init_loop();
 
         if (gamepad1.yWasPressed()) {
-            config.alliance = config.alliance == Alliance.RED ? Alliance.BLUE : Alliance.RED;
-            if (bot.webcam != null) {
-                bot.webcam.setAlliance(config.alliance);
-            }
+            Webcam.alliance = Webcam.alliance == Alliance.RED ? Alliance.BLUE : Alliance.RED;
         }
 
-        bot.display.setSolidColor(config.alliance == Alliance.RED
+        bot.display.setSolidColor(Webcam.alliance == Alliance.RED
                 ? ColorUtils.Color.RED : ColorUtils.Color.BLUE);
         bot.display.periodic();
 
-        telemetry.addData("Solo Auto/Alliance", config.alliance);
+        telemetry.addData("Solo Auto/Alliance", Webcam.alliance);
         telemetry.addLine("Press Y to switch alliance");
 
         telemetry.addData(
@@ -405,7 +383,7 @@ public class SoloAuto extends BotOpMode {
                 case 0:
                     config.computerVision = !config.computerVision;
                     if (config.computerVision) {
-                        bot.initWebcam(config.alliance);
+                        bot.initWebcam();
                     } else {
                         bot.closeWebcam();
                     }

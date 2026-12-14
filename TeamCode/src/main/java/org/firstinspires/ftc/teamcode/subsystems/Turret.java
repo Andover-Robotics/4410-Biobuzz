@@ -24,7 +24,7 @@ public class Turret {
     public static double minDistance = 20;
 
     public static double[] angles = new double[] {0, 90};
-    public static double[] servoPositions = new double[] {0.01, 0.285};
+    public static double[] servoPositions = new double[] {0.03, 0.31};
 
     public static boolean manual = false;
     public static double manualPositionDegrees = 0;
@@ -43,6 +43,9 @@ public class Turret {
     private double targetPositionDegrees;
     private boolean outOfRange;
     private double adjustableDegrees;
+
+    public double stillVelocityTolerance = 1.5;
+    private boolean still = false;
 
     public Turret(Telemetry telemetry, Localizer localizer, ServoEx servo1, ServoEx servo2) {
         this.telemetry = telemetry;
@@ -66,10 +69,14 @@ public class Turret {
 
         double servoPosition = angleToServoPosition(targetPositionDegrees);
 
-        outOfRange = outOfRange
-                || (Math.abs(Math.IEEEremainder(requestedPositionDegrees - targetPositionDegrees, 360.0)) > 1e-6)
-                || (servoPosition < 0 || servoPosition > 1)
-                || (distancetoGoalRaw < Shooter.minDistance || distancetoGoalRaw > Shooter.maxDistance);
+        if (manual) {
+            outOfRange = false;
+        } else {
+            outOfRange = outOfRange
+                    || (Math.abs(Math.IEEEremainder(requestedPositionDegrees - targetPositionDegrees, 360.0)) > 1e-6)
+                    || (servoPosition < 0 || servoPosition > 1)
+                    || (distancetoGoalRaw < Shooter.minDistance || distancetoGoalRaw > Shooter.maxDistance);
+        }
 
         if (distanceToGoal > minDistance) {
             servo1.set(servoPosition);
@@ -111,6 +118,8 @@ public class Turret {
         if (velocityCompensation && fieldVelocity.norm() > 1e-9) {
             delta = applyVelocityCompensation(fieldVelocity, delta);
         }
+
+        still = fieldVelocity.norm() < stillVelocityTolerance;
 
         distanceToGoal = delta.norm();
         angleToGoal = Math.IEEEremainder(Math.atan2(delta.y, delta.x) - robotPose.heading.toDouble(), 2 * Math.PI);
@@ -198,5 +207,9 @@ public class Turret {
 
     public void setAdjustable(double adjustableDegrees) {
         this.adjustableDegrees = adjustableDegrees;
+    }
+
+    public boolean isStill() {
+        return still;
     }
 }

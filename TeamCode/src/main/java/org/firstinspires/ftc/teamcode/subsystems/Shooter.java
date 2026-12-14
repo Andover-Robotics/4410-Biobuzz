@@ -38,7 +38,7 @@ public class Shooter {
     public static double minDistance = 37;
     public static double maxDistance = 58;
 
-    public static double sotmGain = 2.5;
+    public static double sotmGain = 3.5;
     public static int interpolationOffset = 0;
 
     private static final InterpLUT VELOCITY_LOOKUP_TABLE = new InterpLUT()

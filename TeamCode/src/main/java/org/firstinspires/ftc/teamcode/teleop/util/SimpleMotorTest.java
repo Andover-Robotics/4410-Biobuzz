@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.teleop.util;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.eventloop.opmode.Utility;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys.Button;
@@ -12,7 +12,7 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
 import java.util.Map;
 
-@Utility(name = "Simple Motor Test")
+@TeleOp(name = "Simple Motor Test", group = "Utility")
 public class SimpleMotorTest extends OpMode {
     private GamepadEx gamepad1;
     private MotorEx motor;

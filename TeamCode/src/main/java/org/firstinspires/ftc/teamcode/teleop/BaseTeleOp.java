@@ -30,7 +30,7 @@ public class BaseTeleOp extends BotOpMode {
     private boolean sotmEnabled = true;
     private boolean autoShootEnabled = false;
 
-    public static double botSettledTime = 150;
+    public static double botSettledTime = 75;
     private final BooleanDebouncer botSettledDebouncer = new BooleanDebouncer();
 
     private Side selectedSide = Side.NONE;
@@ -144,6 +144,10 @@ public class BaseTeleOp extends BotOpMode {
             gamepad1.gamepad.setLedColor(255, 0, 0, 100);
         }
 
+        if(gamepad2.wasJustPressed(Button.BACK)) {
+            bot.intake.toggleGate();
+        }
+
         botSettledDebouncer.periodic(
                 Math.abs(bot.turret.getDistanceToGoalRate()) < maxAutoShootGoalRate,
                 botSettledTime,
@@ -156,7 +160,7 @@ public class BaseTeleOp extends BotOpMode {
                 && canControlShooter
                 && hasBall
                 && inRange
-                && botSettledDebouncer.getState()//bot.turret.getDistanceToGoalRate() < maxAutoShootGoalRate
+                && botSettledDebouncer.getState()
                 && (isSolo || (selectedShootSide == (pose.position.x < 0 ? Side.LEFT : Side.RIGHT)));
 
         if (autoShoot) {
@@ -206,14 +210,10 @@ public class BaseTeleOp extends BotOpMode {
 
         if (gamepad2.wasJustPressed(Button.DPAD_UP)) {
             Turret.manual = !Turret.manual;
-            if(Turret.manual){
-                Turret.manualPositionDegrees = 360 * gamepad2.getLeftX();
-            }
         }
 
-        if (gamepad2.wasJustPressed(Button.DPAD_DOWN)) {
-            Turret.manual = true;
-            Turret.manualPositionDegrees = 0;
+        if (Turret.manual) {
+            Turret.manualPositionDegrees = 360 * gamepad2.getLeftX();
         }
 
         if (gamepad1.wasJustPressed(Button.DPAD_UP)) {

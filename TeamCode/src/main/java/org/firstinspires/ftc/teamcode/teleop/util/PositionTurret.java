@@ -3,14 +3,14 @@ package org.firstinspires.ftc.teamcode.teleop.util;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.eventloop.opmode.Utility;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys.Button;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 import org.firstinspires.ftc.teamcode.subsystems.Turret;
 
-@Utility(name = "Position Turret")
+@TeleOp(name = "Position Turret", group = "Utility")
 public class PositionTurret extends OpMode {
     private static final PoseVelocity2d STATIONARY = new PoseVelocity2d(new Vector2d(0, 0), 0);
     private GamepadEx gamepad1;
@@ -49,6 +49,8 @@ public class PositionTurret extends OpMode {
         }
         Turret.manualPositionDegrees = Math.max(0, Math.min(Turret.manualPositionDegrees, 1));
         turret.periodic(STATIONARY);
+
+        telemetry.addData("Position Turret/Position", Turret.manualPositionDegrees);
         turret.updateTelemetry();
 
         telemetry.update();
