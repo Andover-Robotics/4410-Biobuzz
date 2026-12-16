@@ -78,7 +78,7 @@ public class Turret {
                     || (distancetoGoalRaw < Shooter.minDistance || distancetoGoalRaw > Shooter.maxDistance);
         }
 
-        if (distanceToGoal > minDistance) {
+        if (manual || distanceToGoal > minDistance) {
             servo1.set(servoPosition);
             servo2.set(servoPosition);
         }
