@@ -6,10 +6,37 @@ import com.qualcomm.robotcore.hardware.DigitalChannel;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.util.BooleanDebouncer;
 
+import java.util.Optional;
+
 @Config
 public class RampSensors {
     public static double blockedDebounceMs = 20;
     public static double clearDebounceMs = 50;
+
+    public static class BreakBeam {
+        private final DigitalChannel channel;
+        private final BooleanDebouncer debouncer = new BooleanDebouncer();
+
+        public Optional<Boolean> overriddenState = Optional.empty();
+
+        private BreakBeam(DigitalChannel channel) {
+            this.channel = channel;
+            channel.setMode(DigitalChannel.Mode.INPUT);
+        }
+
+        private void periodic() {
+            overriddenState = Optional.empty();
+            debouncer.periodic(!channel.getState(), blockedDebounceMs, clearDebounceMs);
+        }
+
+        private boolean hasPollen() {
+            return overriddenState.orElseGet(debouncer::getState);
+        }
+
+        public void overrideState(boolean newState) {
+            overriddenState = Optional.of(newState);
+        }
+    }
 
     private final Telemetry telemetry;
     private final BreakBeam[] breakBeams;
@@ -29,6 +56,12 @@ public class RampSensors {
     public void periodic() {
         for (BreakBeam breakBeam : breakBeams) {
             breakBeam.periodic();
+        }
+
+        if (getPollenCount() == 3 && !(hasPollen(1) && hasPollen(0))) {
+            for (BreakBeam breakBeam : breakBeams) {
+                breakBeam.overrideState(true);
+            }
         }
     }
 
@@ -54,24 +87,6 @@ public class RampSensors {
     public void updateTelemetry() {
         for (int i = 0; i < breakBeams.length; i++) {
             telemetry.addData("Ramp/Pollen position " + i, hasPollen(i));
-        }
-    }
-
-    private static final class BreakBeam {
-        private final DigitalChannel channel;
-        private final BooleanDebouncer debouncer = new BooleanDebouncer();
-
-        private BreakBeam(DigitalChannel channel) {
-            this.channel = channel;
-            channel.setMode(DigitalChannel.Mode.INPUT);
-        }
-
-        private void periodic() {
-            debouncer.periodic(!channel.getState(), blockedDebounceMs, clearDebounceMs);
-        }
-
-        private boolean hasPollen() {
-            return debouncer.getState();
         }
     }
 }

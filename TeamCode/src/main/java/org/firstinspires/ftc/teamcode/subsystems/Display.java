@@ -47,10 +47,6 @@ public class Display {
                 if (rampSensors.hasPollen(i)) {
                     color = turret.isOutOfRange() ? ColorUtils.Color.RED : ColorUtils.Color.YELLOW;
                 }
-                else if (rampSensors.getPollenCount() == 3 && !(rampSensors.hasPollen(1) && rampSensors.hasPollen(0))) {
-                    //third sensor is weird so fallback
-                    color = turret.isOutOfRange() ? ColorUtils.Color.RED : ColorUtils.Color.YELLOW;
-                }
             }
 
             lights.get(i).set(color.getFloodlightColor());
