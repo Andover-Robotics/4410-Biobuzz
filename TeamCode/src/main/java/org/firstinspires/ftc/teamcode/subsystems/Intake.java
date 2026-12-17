@@ -1,11 +1,13 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.util.BooleanDebouncer;
 
 @Config
@@ -22,7 +24,10 @@ public class Intake {
     public static double wxyzUpPosition = 0.75;
     public static double wxyzDownPosition = 0.035;
 
-    public static double inStallTimeMs = 200;
+    public static double jamCurrent = 6;
+    public static double jamTime = 200;
+    public static double jamReversePower = -0.5;
+    public static double jamReverseTime = 250;
 
     private final Telemetry telemetry;
     private final MotorEx bottomMotor;
@@ -30,8 +35,8 @@ public class Intake {
     private final ServoEx gate;
     private final ServoEx wxyz;
     private final RampSensors rampSensors;
-    public final BooleanDebouncer topDebouncer = new BooleanDebouncer();
-    public final BooleanDebouncer bottomDebouncer = new BooleanDebouncer();
+    private final BooleanDebouncer jamDebouncer = new BooleanDebouncer();
+    private final ElapsedTime reverseTimer = new ElapsedTime();
 
     public enum State {
         INTAKE_FULL,
@@ -42,6 +47,9 @@ public class Intake {
     }
 
     private State state = State.STOP;
+    private boolean reversingJam = false;
+    private double topCurrent;
+    private double bottomCurrent;
 
     public boolean gateClosed = true;
     public boolean wxyzUp = true;
@@ -68,26 +76,30 @@ public class Intake {
 
     public void setState(State state) {
         this.state = state;
+        if (state != State.INTAKE && state != State.INTAKE_FULL) {
+            jamDebouncer.reset();
+            reversingJam = false;
+        }
     }
 
     public void intakeFull() {
-        this.state = State.INTAKE_FULL;
+        setState(State.INTAKE_FULL);
     }
 
     public void intake() {
-        this.state = State.INTAKE;
+        setState(State.INTAKE);
     }
 
     public void store() {
-        this.state = State.STORE;
+        setState(State.STORE);
     }
 
     public void outtake() {
-        this.state = State.OUTTAKE;
+        setState(State.OUTTAKE);
     }
 
     public void stop() {
-        this.state = State.STOP;
+        setState(State.STOP);
     }
 
     public void setGatePosition(double position) {
@@ -138,6 +150,32 @@ public class Intake {
     }
 
     public void periodic() {
+        if (state == State.INTAKE || state == State.INTAKE_FULL) {
+            if (reversingJam) {
+                if (reverseTimer.milliseconds() < jamReverseTime) {
+                    setPower(jamReversePower);
+                    return;
+                }
+
+                reversingJam = false;
+                jamDebouncer.reset();
+            } else {
+                topCurrent = topMotor.getCurrent(CurrentUnit.AMPS);
+                bottomCurrent = bottomMotor.getCurrent(CurrentUnit.AMPS);
+
+                boolean overCurrent = topCurrent > jamCurrent || bottomCurrent > jamCurrent;
+                jamDebouncer.periodic(overCurrent, jamTime, 0);
+
+                if (jamDebouncer.getState()) {
+                    jamDebouncer.reset();
+                    reverseTimer.reset();
+                    reversingJam = true;
+
+                    return;
+                }
+            }
+        }
+
         boolean isTopFull = rampSensors.getPollenCount() == 2;
         boolean isTopMoreThanFull = rampSensors.getPollenCount() >= 2;
         boolean isBottomFull = rampSensors.getPollenCount() >= 4;
@@ -167,7 +205,10 @@ public class Intake {
         }
     }
 
-    public void updateTelemetry() {}
+    public void updateTelemetry() {
+        telemetry.addData("Intake/Top current", topCurrent);
+        telemetry.addData("Intake/Bottom current", bottomCurrent);
+    }
 
     public State getState() {
         return state;
