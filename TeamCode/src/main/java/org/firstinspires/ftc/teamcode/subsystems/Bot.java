@@ -14,9 +14,6 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
-import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.ExposureControl;
-import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.GainControl;
 import org.firstinspires.ftc.teamcode.auto.config.MecanumDrive;
 import org.firstinspires.ftc.teamcode.subsystems.sensors.Limelight;
 
@@ -35,7 +32,7 @@ public class Bot {
     public final RampSensors rampSensors;
     public final Turret turret;
     public final Shooter shooter;
-    public Limelight limelight;
+    public Limelight limelight = null;
 
     public Bot(HardwareMap hardwareMap, Telemetry telemetry) {
         this.hardwareMap = hardwareMap;
@@ -79,16 +76,18 @@ public class Bot {
                 voltageSensor,
                 intake,
                 turret);
-        limelight = new Limelight(telemetry, hardwareMap.get(Limelight3A.class,"limelight"), turret);
-        limelight.initLimelight();
     }
 
     public void init() {
     }
 
-//    public void initLimelight() {
-//        limelight = new Limelight(telemetry, hardwareMap.get(Limelight3A.class, "limelight"), turret);
-//    }
+    public void initLimelight() {
+        limelight = new Limelight(
+                telemetry,
+                hardwareMap.get(Limelight3A.class,"limelight"),
+                turret);
+        limelight.init();
+    }
 
     public void periodic() {
         PoseVelocity2d robotVelocity = drive.updatePoseEstimate();

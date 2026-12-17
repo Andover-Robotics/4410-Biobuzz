@@ -22,13 +22,13 @@ public class Limelight {
         BLUE
     }
 
-    private static class TrackedTag {
-        final int id;
-        final double x;
-        final double y;
-        final double nanoTime;
+    public static class TrackedTag {
+        public final int id;
+        public final double x;
+        public final double y;
+        public final double nanoTime;
 
-        TrackedTag(int id, double x, double y, double nanoTime) {
+        public TrackedTag(int id, double x, double y, double nanoTime) {
             this.id = id;
             this.x = x;
             this.y = y;
@@ -36,7 +36,6 @@ public class Limelight {
         }
     }
 
-    // Note: Velocity tolerances are now in degrees/second (tx/ty) rather than pixels/second
     public static double hiveUpVelocityTolerance = 0.2;
     public static double hiveUpDebounceTime = 100;
     public static double tipVelocityTolerance = 0.2;
@@ -85,7 +84,7 @@ public class Limelight {
             double y = tag.getTargetYDegrees();
 
             if (cluster == null
-                    || !cluster.shortName.startsWith(alliance.name() + " " )
+                    || !cluster.shortName.startsWith(alliance.name() + " ")
                     || !Double.isFinite(x)
                     || !Double.isFinite(y)) {
                 continue;
@@ -139,7 +138,6 @@ public class Limelight {
             filteredVelocityX += alpha * (velocityX - filteredVelocityX);
             filteredVelocityY += alpha * (velocityY - filteredVelocityY);
 
-            // Limelight ty is positive upward (opposite to webcam pixel Y, which is positive downward)
             if (filteredVelocityY > 0) {
                 centerSpeed = 0;
             } else {
@@ -181,7 +179,7 @@ public class Limelight {
         filteredVelocityY = 0;
     }
 
-    public void initLimelight() {
+    public void init() {
         limelight.start();
         limelight.setPollRateHz(120);
         limelight.pipelineSwitch(0);

@@ -178,7 +178,6 @@ public class BaseTeleOp extends BotOpMode {
         telemetry.addData("Auto shoot/Pose Side", poseSide);
         telemetry.addData("Auto shoot/Selected Side", selectedShootSide);
         telemetry.addData("Auto shoot/Side Matches", selectedShootSide == poseSide);
-        //bot.limelight.updateTelemetry();
 
         if (operator.wasJustPressed(Button.X)) {
             schedule(bot.shooter.shootPollen(1));

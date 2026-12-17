@@ -16,20 +16,18 @@ import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.InstantAction;
 import com.acmerobotics.roadrunner.MinVelConstraint;
+import com.acmerobotics.roadrunner.NullAction;
 import com.acmerobotics.roadrunner.Pose2d;
-import com.acmerobotics.roadrunner.RaceAction;
 import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.SleepAction;
 import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
 import com.acmerobotics.roadrunner.TranslationalVelConstraint;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.VelConstraint;
-import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.subsystems.BotOpMode;
-import org.firstinspires.ftc.teamcode.subsystems.sensors.Limelight;
 import org.firstinspires.ftc.teamcode.subsystems.sensors.Limelight;
 import org.firstinspires.ftc.teamcode.subsystems.sensors.Limelight.Alliance;
 import org.firstinspires.ftc.teamcode.util.ColorUtils;
@@ -53,39 +51,37 @@ public class SoloAuto extends BotOpMode {
     private final AutoConfig config = new AutoConfig();
 
     private enum HiveState {
-        UNKNOWN,
         STANDING,
         TIPPED
     }
 
-    private HiveState secondHiveState = HiveState.UNKNOWN;
+    private HiveState secondHiveState = HiveState.STANDING;
     private boolean hiveTipFlashActive = false;
     private final ElapsedTime hiveTipFlashTimer = new ElapsedTime();
 
     public Action detectSecondHive() {
         return new SequentialAction(
                 new InstantAction(() -> {
-                    secondHiveState = HiveState.UNKNOWN;
+                    secondHiveState = HiveState.STANDING;
 
                     if (config.computerVision && bot.limelight != null) {
                         bot.limelight.reset();
                     }
                 }),
-                new RaceAction(
-                        packet -> {
-                            if (!config.computerVision || bot.limelight == null) {
-                                return false;
-                            }
-                            if (bot.limelight.isHiveUp()) {
-                                secondHiveState = HiveState.STANDING;
-                            } else if (bot.limelight.isTipping()) {
-                                secondHiveState = HiveState.TIPPED;
-                            }
-                            return true;
-                        },
-                        new SleepAction(1)
+                new CustomActions.IfElseAction(
+                        () -> config.computerVision && bot.limelight != null,
+                        new CustomActions.WaitUntilAction(
+                                () -> bot.limelight.isTipping(),
+                                0,
+                                2
+                        ),
+                        new NullAction()
                 ),
                 new InstantAction(() -> {
+                    if (bot.limelight != null && bot.limelight.isTipping()) {
+                        secondHiveState = HiveState.TIPPED;
+                    }
+
                     if (secondHiveState == HiveState.TIPPED) {
                         hiveTipFlashActive = true;
                         hiveTipFlashTimer.reset();
@@ -153,7 +149,7 @@ public class SoloAuto extends BotOpMode {
                 .afterTime(1, () -> bot.intake.downWxyz())
                 .splineToConstantHeading(new Vector2d(-24, -42), Math.toRadians(180))
                 .splineToConstantHeading(shoot2.position, Math.toRadians(135))
-                 .waitSeconds(0.25)
+                 .stopAndAdd(new SleepAction(0.25))
                 .stopAndAdd(bot.shooter.shootPollen(4))
         );
     }
@@ -307,9 +303,6 @@ public class SoloAuto extends BotOpMode {
     @Override
     public void init() {
         super.init();
-//        if (config.computerVision) {
-//            bot.initLimelight();
-//        }
         bot.drive.localizer.setPose(start);
         builder = bot.drive.actionBuilder(start);
 
@@ -337,6 +330,11 @@ public class SoloAuto extends BotOpMode {
         );
 
         auto = new SequentialAction(
+                new CustomActions.IfElseAction(
+                        () -> config.computerVision,
+                        new InstantAction(() -> bot.initLimelight()),
+                        new NullAction()
+                ),
                 opening,
                 new CustomActions.IfElseAction(
                         () -> secondHiveState == HiveState.TIPPED,
@@ -386,9 +384,6 @@ public class SoloAuto extends BotOpMode {
             switch (selectedFlag) {
                 case 0:
                     config.computerVision = !config.computerVision;
-//                    if (config.computerVision) {
-//                        bot.initLimelight();
-//                    }
                     break;
             }
         }
