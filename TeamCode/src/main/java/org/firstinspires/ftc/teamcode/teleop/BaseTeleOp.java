@@ -41,7 +41,6 @@ public class BaseTeleOp extends BotOpMode {
     @Override
     public void init() {
         super.init();
-        bot.limelight.limelight.shutdown();
         gamepad1 = new GamepadEx(super.gamepad1);
         gamepad2 = new GamepadEx(super.gamepad2);
     }

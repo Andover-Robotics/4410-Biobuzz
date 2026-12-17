@@ -43,7 +43,7 @@ public class Limelight {
     public static double velocityFilterTimeConstant = 50;
 
     private final Telemetry telemetry;
-    public final Limelight3A limelight;
+    private final Limelight3A limelight;
     private final Turret turret;
     private final AprilTagLibrary hiveLibrary = AprilTagGameDatabase.getBioBuzzTagLibrary();
     private final BooleanDebouncer hiveUpDebouncer = new BooleanDebouncer();

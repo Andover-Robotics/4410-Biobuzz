@@ -58,7 +58,7 @@ public class RampSensors {
             breakBeam.periodic();
         }
 
-        if (getPollenCount() == 3 && !(hasPollen(1) && hasPollen(0))) {
+        if (getPollenCount() == 3 && !(hasPollen(0) && hasPollen(1))) {
             for (BreakBeam breakBeam : breakBeams) {
                 breakBeam.overrideState(true);
             }
