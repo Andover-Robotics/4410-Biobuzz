@@ -24,12 +24,14 @@ import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
 import com.acmerobotics.roadrunner.TranslationalVelConstraint;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.VelConstraint;
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.subsystems.BotOpMode;
-import org.firstinspires.ftc.teamcode.subsystems.sensors.Webcam;
-import org.firstinspires.ftc.teamcode.subsystems.sensors.Webcam.Alliance;
+import org.firstinspires.ftc.teamcode.subsystems.sensors.Limelight;
+import org.firstinspires.ftc.teamcode.subsystems.sensors.Limelight;
+import org.firstinspires.ftc.teamcode.subsystems.sensors.Limelight.Alliance;
 import org.firstinspires.ftc.teamcode.util.ColorUtils;
 import org.firstinspires.ftc.teamcode.util.CustomActions;
 
@@ -65,23 +67,23 @@ public class SoloAuto extends BotOpMode {
                 new InstantAction(() -> {
                     secondHiveState = HiveState.UNKNOWN;
 
-                    if (config.computerVision && bot.webcam != null) {
-                        bot.webcam.reset();
+                    if (config.computerVision && bot.limelight != null) {
+                        bot.limelight.reset();
                     }
                 }),
                 new RaceAction(
                         packet -> {
-                            if (!config.computerVision || bot.webcam == null) {
+                            if (!config.computerVision || bot.limelight == null) {
                                 return false;
                             }
-                            if (bot.webcam.isHiveUp()) {
+                            if (bot.limelight.isHiveUp()) {
                                 secondHiveState = HiveState.STANDING;
-                            } else if (bot.webcam.isTipping()) {
+                            } else if (bot.limelight.isTipping()) {
                                 secondHiveState = HiveState.TIPPED;
                             }
                             return true;
                         },
-                        new SleepAction(1.5)
+                        new SleepAction(1)
                 ),
                 new InstantAction(() -> {
                     if (secondHiveState == HiveState.TIPPED) {
@@ -151,6 +153,7 @@ public class SoloAuto extends BotOpMode {
                 .afterTime(1, () -> bot.intake.downWxyz())
                 .splineToConstantHeading(new Vector2d(-24, -42), Math.toRadians(180))
                 .splineToConstantHeading(shoot2.position, Math.toRadians(135))
+                 .waitSeconds(0.25)
                 .stopAndAdd(bot.shooter.shootPollen(4))
         );
     }
@@ -169,7 +172,6 @@ public class SoloAuto extends BotOpMode {
                         shoot3.heading
                 )
                 .stopAndAdd(bot.shooter.shootPollen(4))
-                .stopAndAdd(detectSecondHive())
         );
     }
 
@@ -183,6 +185,8 @@ public class SoloAuto extends BotOpMode {
                         Math.toRadians(270),
                         limitVelocity(30)
                 )
+                        .stopAndAdd(detectSecondHive())
+
         );
     }
 
@@ -239,7 +243,7 @@ public class SoloAuto extends BotOpMode {
                 .splineToConstantHeading(
                         park.position,
                         Math.toRadians(180),
-                        limitVelocity(40)
+                        limitVelocity(30)
                 )
         );
     }
@@ -303,9 +307,9 @@ public class SoloAuto extends BotOpMode {
     @Override
     public void init() {
         super.init();
-        if (config.computerVision) {
-            bot.initWebcam();
-        }
+//        if (config.computerVision) {
+//            bot.initLimelight();
+//        }
         bot.drive.localizer.setPose(start);
         builder = bot.drive.actionBuilder(start);
 
@@ -347,14 +351,14 @@ public class SoloAuto extends BotOpMode {
         super.init_loop();
 
         if (gamepad1.yWasPressed()) {
-            Webcam.alliance = Webcam.alliance == Alliance.RED ? Alliance.BLUE : Alliance.RED;
+            Limelight.alliance = Limelight.alliance == Alliance.RED ? Alliance.BLUE : Alliance.RED;
         }
 
-        bot.display.setSolidColor(Webcam.alliance == Alliance.RED
+        bot.display.setSolidColor(Limelight.alliance == Alliance.RED
                 ? ColorUtils.Color.RED : ColorUtils.Color.BLUE);
         bot.display.periodic();
 
-        telemetry.addData("Solo Auto/Alliance", Webcam.alliance);
+        telemetry.addData("Solo Auto/Alliance", Limelight.alliance);
         telemetry.addLine("Press Y to switch alliance");
 
         telemetry.addData(
@@ -382,11 +386,9 @@ public class SoloAuto extends BotOpMode {
             switch (selectedFlag) {
                 case 0:
                     config.computerVision = !config.computerVision;
-                    if (config.computerVision) {
-                        bot.initWebcam();
-                    } else {
-                        bot.closeWebcam();
-                    }
+//                    if (config.computerVision) {
+//                        bot.initLimelight();
+//                    }
                     break;
             }
         }

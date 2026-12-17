@@ -18,6 +18,7 @@ public class Display {
     private ColorUtils.Color solidColor = ColorUtils.Color.NONE;
 
     private boolean judgingMode;
+    private int hasPollenCount = 0;
 
     public Display(Telemetry telemetry, List<ServoEx> lights,
                    Turret turret, RampSensors rampSensors) {
@@ -44,6 +45,10 @@ public class Display {
                 }
             } else {
                 if (rampSensors.hasPollen(i)) {
+                    color = turret.isOutOfRange() ? ColorUtils.Color.RED : ColorUtils.Color.YELLOW;
+                }
+                else if (rampSensors.getPollenCount() == 3 && !(rampSensors.hasPollen(1) && rampSensors.hasPollen(0))) {
+                    //third sensor is weird so fallback
                     color = turret.isOutOfRange() ? ColorUtils.Color.RED : ColorUtils.Color.YELLOW;
                 }
             }

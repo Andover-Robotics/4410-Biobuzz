@@ -5,6 +5,7 @@ import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
 
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
@@ -17,17 +18,14 @@ import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.ExposureControl;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.GainControl;
 import org.firstinspires.ftc.teamcode.auto.config.MecanumDrive;
-import org.firstinspires.ftc.teamcode.subsystems.sensors.Webcam;
-import org.firstinspires.ftc.vision.VisionPortal;
-import org.firstinspires.ftc.vision.apriltag.AprilTagLibrary;
-import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
+import org.firstinspires.ftc.teamcode.subsystems.sensors.Limelight;
 
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 @Config
 public class Bot {
     public final HardwareMap hardwareMap;
+
     public final Telemetry telemetry;
 
     public final MecanumDrive drive;
@@ -37,9 +35,7 @@ public class Bot {
     public final RampSensors rampSensors;
     public final Turret turret;
     public final Shooter shooter;
-    public Webcam webcam;
-
-    public VisionPortal visionPortal;
+    public Limelight limelight;
 
     public Bot(HardwareMap hardwareMap, Telemetry telemetry) {
         this.hardwareMap = hardwareMap;
@@ -83,39 +79,24 @@ public class Bot {
                 voltageSensor,
                 intake,
                 turret);
+        limelight = new Limelight(telemetry, hardwareMap.get(Limelight3A.class,"limelight"), turret);
+        limelight.initLimelight();
     }
 
     public void init() {
     }
 
-    public void initWebcam() {
-        if (visionPortal != null) {
-            return;
-        }
-
-        AprilTagProcessor processor = new AprilTagProcessor.Builder()
-                .setTagLibrary(new AprilTagLibrary.Builder().build())
-                .build();
-        visionPortal = VisionPortal.easyCreateWithDefaults(
-                hardwareMap.get(WebcamName.class, "Webcam 1"), processor);
-        webcam = new Webcam(telemetry, processor, turret);
-    }
-
-    public void closeWebcam() {
-        if (visionPortal != null) {
-            visionPortal.close();
-            visionPortal = null;
-            webcam = null;
-        }
-    }
+//    public void initLimelight() {
+//        limelight = new Limelight(telemetry, hardwareMap.get(Limelight3A.class, "limelight"), turret);
+//    }
 
     public void periodic() {
         PoseVelocity2d robotVelocity = drive.updatePoseEstimate();
 
         turret.periodic(robotVelocity);
 
-        if (webcam != null) {
-            webcam.periodic();
+        if (limelight != null) {
+            limelight.periodic();
         }
 
         rampSensors.periodic();
@@ -140,7 +121,6 @@ public class Bot {
         intake.closeGate();
         intake.stop();
         intake.periodic();
-        closeWebcam();
     }
 
     public void updateTelemetry() {
@@ -154,8 +134,8 @@ public class Bot {
         display.updateTelemetry();
         turret.updateTelemetry();
         shooter.updateTelemetry();
-        if (webcam != null) {
-            webcam.updateTelemetry();
+        if (limelight != null) {
+            limelight.updateTelemetry();
         }
     }
 }
