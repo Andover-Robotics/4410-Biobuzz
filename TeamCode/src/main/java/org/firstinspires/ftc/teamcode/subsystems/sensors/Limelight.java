@@ -46,9 +46,9 @@ public class Limelight {
         }
     }
 
-    public static double hiveUpVelocityTolerance = 0.2;
+    public static double hiveUpVelocityTolerance = 0.200;
     public static double hiveUpDebounceTime = 100;
-    public static double tipVelocityTolerance = 0.2;
+    public static double tipVelocityTolerance = 0.200;
     public static double tipDebounceTime = 100;
     public static double velocityFilterTimeConstant = 50;
 
@@ -153,8 +153,6 @@ public class Limelight {
             } else {
                 centerSpeed = Math.hypot(filteredVelocityX, filteredVelocityY);
             }
-        } else {
-            resetVelocity();
         }
 
         hiveUpDebouncer.periodic(

@@ -22,12 +22,12 @@ public class Intake {
     public static double gateClosedPosition = 0.7700;
 
     public static double wxyzUpPosition = 0.75;
-    public static double wxyzDownPosition = 0.035;
+    public static double wxyzDownPosition = 0.041;
 
-    public static double jamCurrent = 6;
+    public static double jamCurrent = 8;
     public static double jamTime = 200;
     public static double jamReversePower = -0.5;
-    public static double jamReverseTime = 250;
+    public static double jamReverseTime = 50;
 
     private final Telemetry telemetry;
     private final MotorEx bottomMotor;

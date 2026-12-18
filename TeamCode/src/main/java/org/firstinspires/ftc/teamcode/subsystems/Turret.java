@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.auto.config.Localizer;
 
 @Config
 public class Turret {
-    public static Vector2d leftTarget = new Vector2d(-12, -14);
+    public static Vector2d leftTarget = new Vector2d(-12, -12);
     public static Vector2d rightTarget = new Vector2d(12, -13);
     private Vector2d aimPoint;
 
@@ -44,7 +44,7 @@ public class Turret {
     private boolean outOfRange;
     private double adjustableDegrees;
 
-    public double stillVelocityTolerance = 1.5;
+    public double stillVelocityTolerance = Double.POSITIVE_INFINITY;
     private boolean still = false;
 
     public Turret(Telemetry telemetry, Localizer localizer, ServoEx servo1, ServoEx servo2) {
