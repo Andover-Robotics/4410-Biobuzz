@@ -18,8 +18,18 @@ import java.util.List;
 @Config
 public class Limelight {
     public enum Alliance {
-        RED,
-        BLUE
+        RED(0),
+        BLUE(1);
+
+        private final int pipeline;
+
+        Alliance(int pipeline) {
+            this.pipeline = pipeline;
+        }
+
+        public int getPipeline() {
+            return pipeline;
+        }
     }
 
     public static class TrackedTag {
@@ -49,7 +59,7 @@ public class Limelight {
     private final BooleanDebouncer hiveUpDebouncer = new BooleanDebouncer();
     private final BooleanDebouncer tipDebouncer = new BooleanDebouncer();
 
-    public static Alliance alliance = Alliance.BLUE;
+    public static Alliance alliance = Alliance.RED;
     private TrackedTag previousTag;
     private double previousResultTimeStamp = -1;
 
@@ -182,7 +192,7 @@ public class Limelight {
     public void init() {
         limelight.start();
         limelight.setPollRateHz(120);
-        limelight.pipelineSwitch(0);
+        limelight.pipelineSwitch(alliance.getPipeline());
     }
 
     public void updateTelemetry() {

@@ -86,7 +86,6 @@ public class Bot {
                 telemetry,
                 hardwareMap.get(Limelight3A.class,"limelight"),
                 turret);
-        limelight.init();
     }
 
     public void periodic() {

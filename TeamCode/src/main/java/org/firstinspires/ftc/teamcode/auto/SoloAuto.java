@@ -393,6 +393,8 @@ public class SoloAuto extends BotOpMode {
     public void start() {
         super.start();
 
+        bot.limelight.init();
+
         bot.display.setSolidColor(ColorUtils.Color.NONE);
         bot.display.periodic();
 
