@@ -19,7 +19,7 @@ import java.util.List;
 public class Limelight {
     public enum Alliance {
         RED(0),
-        BLUE(1);
+        BLUE(0);
 
         private final int pipeline;
 
