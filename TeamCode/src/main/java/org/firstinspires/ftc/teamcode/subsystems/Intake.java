@@ -7,7 +7,6 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.util.BooleanDebouncer;
 
 @Config
@@ -24,10 +23,9 @@ public class Intake {
     public static double wxyzUpPosition = 0.75;
     public static double wxyzDownPosition = 0.041;
 
-    public static double jamCurrent = 8;
+    public static double jamVelocity = 100;
     public static double jamTime = 200;
-    public static double jamReversePower = -0.5;
-    public static double jamReverseTime = 50;
+    public static double jamPauseTime = 50;
 
     private final Telemetry telemetry;
     private final MotorEx bottomMotor;
@@ -36,7 +34,7 @@ public class Intake {
     private final ServoEx wxyz;
     private final RampSensors rampSensors;
     private final BooleanDebouncer jamDebouncer = new BooleanDebouncer();
-    private final ElapsedTime reverseTimer = new ElapsedTime();
+    private final ElapsedTime jamPauseTimer = new ElapsedTime();
 
     public enum State {
         INTAKE_FULL,
@@ -47,9 +45,9 @@ public class Intake {
     }
 
     private State state = State.STOP;
-    private boolean reversingJam = false;
-    private double topCurrent;
-    private double bottomCurrent;
+    private boolean pausingForJam = false;
+    private double topVelocity;
+    private double bottomVelocity;
 
     public boolean gateClosed = true;
     public boolean wxyzUp = true;
@@ -78,7 +76,7 @@ public class Intake {
         this.state = state;
         if (state != State.INTAKE && state != State.INTAKE_FULL) {
             jamDebouncer.reset();
-            reversingJam = false;
+            pausingForJam = false;
         }
     }
 
@@ -150,35 +148,41 @@ public class Intake {
     }
 
     public void periodic() {
+        topVelocity = Math.abs(topMotor.getVelocity()) / topMotor.getCPR() * 60;
+        bottomVelocity = Math.abs(bottomMotor.getVelocity()) / bottomMotor.getCPR() * 60;
+        int pollenCount = rampSensors.getPollenCount();
+
         if (state == State.INTAKE || state == State.INTAKE_FULL) {
-            if (reversingJam) {
-                if (reverseTimer.milliseconds() < jamReverseTime) {
-                    setPower(jamReversePower);
+            boolean topIntaking = state == State.INTAKE_FULL || pollenCount <= 2;
+            boolean bottomIntaking = state == State.INTAKE_FULL || pollenCount < 4;
+
+            if (pausingForJam) {
+                if (jamPauseTimer.milliseconds() < jamPauseTime) {
+                    setPower(0);
                     return;
                 }
 
-                reversingJam = false;
+                pausingForJam = false;
                 jamDebouncer.reset();
             } else {
-                topCurrent = topMotor.getCurrent(CurrentUnit.AMPS);
-                bottomCurrent = bottomMotor.getCurrent(CurrentUnit.AMPS);
-
-                boolean overCurrent = topCurrent > jamCurrent || bottomCurrent > jamCurrent;
-                jamDebouncer.periodic(overCurrent, jamTime, 0);
+                boolean topJammed = topIntaking && topVelocity < jamVelocity;
+                boolean bottomJammed = bottomIntaking && bottomVelocity < jamVelocity;
+                jamDebouncer.periodic(topJammed || bottomJammed, jamTime, 0);
 
                 if (jamDebouncer.getState()) {
                     jamDebouncer.reset();
-                    reverseTimer.reset();
-                    reversingJam = true;
+                    jamPauseTimer.reset();
+                    pausingForJam = true;
+                    setPower(0);
 
                     return;
                 }
             }
         }
 
-        boolean isTopFull = rampSensors.getPollenCount() == 2;
-        boolean isTopMoreThanFull = rampSensors.getPollenCount() >= 2;
-        boolean isBottomFull = rampSensors.getPollenCount() >= 4;
+        boolean isTopFull = pollenCount == 2;
+        boolean isTopMoreThanFull = pollenCount > 2;
+        boolean isBottomFull = pollenCount >= 4;
 
         switch (state) {
             case INTAKE_FULL:
@@ -206,8 +210,8 @@ public class Intake {
     }
 
     public void updateTelemetry() {
-        telemetry.addData("Intake/Top current", topCurrent);
-        telemetry.addData("Intake/Bottom current", bottomCurrent);
+        telemetry.addData("Intake/Top velocity", topVelocity);
+        telemetry.addData("Intake/Bottom velocity", bottomVelocity);
     }
 
     public State getState() {
