@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.acmerobotics.roadrunner.Vector2d;
@@ -37,6 +38,7 @@ public class BaseTeleOp extends BotOpMode {
     private Side selectedShootSide;
 
     private int shootAmount = 4;
+    private boolean shotInRange;
 
     @Override
     public void init() {
@@ -47,6 +49,19 @@ public class BaseTeleOp extends BotOpMode {
 
     public static double driveCurve(double input) {
         return Math.pow(driveCurveGain, Math.abs(input) - 1) * input;
+    }
+
+    private void scheduleShot(int count) {
+        Action shot = bot.shooter.shootPollen(count);
+
+        schedule(packet -> {
+            boolean wasShooting = bot.shooter.isShooting();
+            boolean running = shot.run(packet);
+            if (!wasShooting && bot.shooter.isShooting()) {
+                shotInRange = true;
+            }
+            return running;
+        });
     }
 
     @Override
@@ -101,7 +116,10 @@ public class BaseTeleOp extends BotOpMode {
 
         boolean hasBall = bot.rampSensors.getPollenCount() >= 1;
         boolean full = bot.rampSensors.getPollenCount() == 4;
-        boolean inRange = !bot.turret.isOutOfRange();
+        boolean turretInRange = !bot.turret.isOutOfRange();
+        if (!turretInRange) {
+            shotInRange = false;
+        }
 
         boolean canControlShooter = !bot.shooter.isShooting();
         if (canControlShooter) {
@@ -159,7 +177,8 @@ public class BaseTeleOp extends BotOpMode {
                 && !(gamepad1.getTrigger(Trigger.RIGHT_TRIGGER) > 0.5)
                 && canControlShooter
                 && hasBall
-                && inRange
+                && turretInRange
+                && !shotInRange
                 && botSettledDebouncer.getState()
                 && (isSolo || (selectedShootSide == (pose.position.x < 0 ? Side.LEFT : Side.RIGHT)));
 
@@ -179,17 +198,15 @@ public class BaseTeleOp extends BotOpMode {
         telemetry.addData("Auto shoot/Side Matches", selectedShootSide == poseSide);
 
         if (operator.wasJustPressed(Button.X)) {
-            schedule(bot.shooter.shootPollen(1));
+            scheduleShot(1);
         } else if (operator.wasJustPressed(Button.Y)) {
-            schedule(bot.shooter.shootPollen(2));
+            scheduleShot(2);
         } else if (operator.wasJustPressed(Button.B)) {
-            schedule(bot.shooter.shootPollen(3));
+            scheduleShot(3);
         } else if (operator.wasJustPressed(Button.A)) {
-            schedule(bot.shooter.shootPollen(4));
-        }
-
-        if (autoShoot) {
-            schedule(bot.shooter.shootPollen(shootAmount));
+            scheduleShot(4);
+        } else if (autoShoot) {
+            scheduleShot(shootAmount);
         }
 
         if (canControlShooter) {
@@ -232,7 +249,7 @@ public class BaseTeleOp extends BotOpMode {
             gamepad1.gamepad.rumble(100);
         }
 
-        if (inRange) {
+        if (turretInRange) {
             gamepad2.gamepad.rumble(100);
         }
 
