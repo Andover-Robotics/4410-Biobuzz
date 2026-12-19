@@ -31,7 +31,7 @@ public class BaseTeleOp extends BotOpMode {
     private boolean sotmEnabled = true;
     private boolean autoShootEnabled = false;
 
-    public static double botSettledTime = 75;
+    public static double botSettledTime = 125;
     private final BooleanDebouncer botSettledDebouncer = new BooleanDebouncer();
 
     private Side selectedSide = Side.NONE;
@@ -179,7 +179,7 @@ public class BaseTeleOp extends BotOpMode {
                 && canControlShooter
                 && hasBall
                 && turretInRange
-                && !shotInRange
+                && (shootAmount == 4 || !shotInRange)
                 && botSettledDebouncer.getState()
                 && (isSolo || (selectedShootSide == (pose.position.x < 0 ? Side.LEFT : Side.RIGHT)));
 

@@ -19,6 +19,7 @@ public class Display {
 
     private boolean judgingMode;
     private int hasPollenCount = 0;
+    private ColorUtils.Color[] colorOverride = {};
 
     public Display(Telemetry telemetry, List<ServoEx> lights,
                    Turret turret, RampSensors rampSensors) {
@@ -29,6 +30,14 @@ public class Display {
     }
 
     public void periodic() {
+        if (colorOverride.length > 0) {
+            for (int i = 0; i < lights.size(); i++) {
+                ColorUtils.Color color = colorOverride[i % colorOverride.length];
+                lights.get(i).set(color.getFloodlightColor());
+            }
+            return;
+        }
+
         if (solidColor != ColorUtils.Color.NONE) {
             for (ServoEx light : lights) {
                 light.set(solidColor.getFloodlightColor());
@@ -54,6 +63,10 @@ public class Display {
     }
 
     public void updateTelemetry() {}
+
+    public void setColorOverride(ColorUtils.Color... colors) {
+        colorOverride = colors;
+    }
 
     public void setSolidColor(ColorUtils.Color solidColor) {
         this.solidColor = solidColor;

@@ -28,6 +28,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.subsystems.BotOpMode;
+import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.subsystems.sensors.Limelight;
 import org.firstinspires.ftc.teamcode.subsystems.sensors.Limelight.Alliance;
 import org.firstinspires.ftc.teamcode.util.ColorUtils;
@@ -144,9 +145,10 @@ public class SoloAuto extends BotOpMode {
     public Action moveAcrossFieldAndSecondShot() {
         return finishSegment(
                 builder
+                .stopAndAdd(() -> Shooter.interpolationOffset -= 20)
                 .setTangent(Math.toRadians(160))
-                .afterTime(0.5, () -> bot.intake.enableAntijam())
                 .splineToSplineHeading(new Pose2d(24, -38, Math.toRadians(180)), Math.toRadians(180))
+                .afterTime(0.5, () -> bot.intake.enableAntijam())
                 .afterTime(1, () -> bot.intake.downWxyz())
                 .splineToConstantHeading(new Vector2d(-24, -38), Math.toRadians(180))
                 .splineToConstantHeading(shoot2.position, Math.toRadians(135))
@@ -170,6 +172,7 @@ public class SoloAuto extends BotOpMode {
                         shoot3.heading
                 )
                 .stopAndAdd(bot.shooter.shootPollen(4))
+                .stopAndAdd(() -> Shooter.interpolationOffset += 20)
         );
     }
 
@@ -203,9 +206,9 @@ public class SoloAuto extends BotOpMode {
         return finishSegment(
                 builder
                 .setTangent(Math.toRadians(45))
-                .splineToSplineHeading(new Pose2d(-24, -9, Math.toRadians(0)), Math.toRadians(0))
+                .splineToSplineHeading(new Pose2d(-24, -9, Math.toRadians(180)), Math.toRadians(0))
                 .splineToConstantHeading(new Vector2d(24, -9), Math.toRadians(0))
-                .splineToConstantHeading(shoot4.position, Math.toRadians(315))
+                .splineToSplineHeading(shoot4, Math.toRadians(315))
                 .stopAndAdd(new CustomActions.IfElseAction(
                         () -> config.partnerIntake,
                         bot.shooter.shootPollen(4)
@@ -236,12 +239,12 @@ public class SoloAuto extends BotOpMode {
                 )
                 .stopAndAdd(new SleepAction(0.25))
                 .setTangent(Math.toRadians(90))
-                .splineToLinearHeading(
-                        new Pose2d(rightFlower.position.x, rightFlower.position.y + 7.5, rightFlower.heading.log()),
+                .splineToConstantHeading(
+                        new Vector2d(rightFlower.position.x, rightFlower.position.y + 7.5),
                         Math.toRadians(90)
                 )
                 .afterTime(2, () -> bot.intake.upWxyz())
-                .splineToLinearHeading(shoot5, Math.toRadians(45))
+                .splineToConstantHeading(shoot5.position, Math.toRadians(45))
                 .stopAndAdd(bot.shooter.shootPollen(4))
         );
     }
@@ -314,7 +317,7 @@ public class SoloAuto extends BotOpMode {
                         Math.toRadians(90)
                 )
                 .afterTime(0.5, () -> bot.intake.upWxyz())
-                .splineToConstantHeading(new Vector2d(-18, -37), Math.toRadians(180))
+                .splineToConstantHeading(new Vector2d(-18, -39), Math.toRadians(180))
                 .splineToConstantHeading(shoot3.position, Math.toRadians(90))
                 .stopAndAdd(bot.shooter.shootPollen(4))
         );

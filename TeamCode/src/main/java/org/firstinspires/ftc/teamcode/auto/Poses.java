@@ -15,7 +15,7 @@ public class Poses {
     public static Pose2d shoot1 = new Pose2d(start.position.x - 7, start.position.y, start.heading.log());
     public static Pose2d shoot2 = new Pose2d(-52, -24, Math.toRadians(180));
     public static Pose2d shoot3 = new Pose2d(leftFlower.position.x + 5, leftFlower.position.y, leftFlower.heading.log());
-    public static Pose2d shoot4 = new Pose2d(52, -20, Math.toRadians(0));
+    public static Pose2d shoot4 = new Pose2d(52, -20, Math.toRadians(270));
     public static Pose2d shoot5 = new Pose2d(52, -20, Math.toRadians(0));
 
     // PARK AUTO
