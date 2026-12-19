@@ -95,6 +95,7 @@ public class BaseTeleOp extends BotOpMode {
 
         resetToCorner(true, selectedSide);
         selectedShootSide = bot.drive.localizer.getPose().position.x < 0 ? Side.LEFT : Side.RIGHT;
+        bot.intake.disableAntijam();
     }
 
     @Override
@@ -162,7 +163,7 @@ public class BaseTeleOp extends BotOpMode {
             gamepad1.gamepad.setLedColor(255, 0, 0, 100);
         }
 
-        if(gamepad2.wasJustPressed(Button.BACK)) {
+        if (gamepad2.wasJustPressed(Button.BACK)) {
             bot.intake.toggleGate();
         }
 
@@ -192,7 +193,6 @@ public class BaseTeleOp extends BotOpMode {
         telemetry.addData("Auto shoot/Side", selectedShootSide);
         telemetry.addData("Auto shoot/Can shoot", autoShoot);
         Side poseSide = pose.position.x < 0 ? Side.LEFT : Side.RIGHT;
-        telemetry.addData("Auto shoot/Pose X", pose.position.x);
         telemetry.addData("Auto shoot/Pose Side", poseSide);
         telemetry.addData("Auto shoot/Selected Side", selectedShootSide);
         telemetry.addData("Auto shoot/Side Matches", selectedShootSide == poseSide);

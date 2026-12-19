@@ -47,9 +47,9 @@ public class Limelight {
     }
 
     public static double hiveUpVelocityTolerance = 0.200;
-    public static double hiveUpDebounceTime = 100;
+    public static double hiveUpDebounceTime = 150;
     public static double tipVelocityTolerance = 0.200;
-    public static double tipDebounceTime = 100;
+    public static double tipDebounceTime = 150;
     public static double velocityFilterTimeConstant = 50;
 
     private final Telemetry telemetry;

@@ -21,11 +21,12 @@ public class Intake {
     public static double gateClosedPosition = 0.7700;
 
     public static double wxyzUpPosition = 0.75;
-    public static double wxyzDownPosition = 0.041;
+    public static double wxyzDownPosition = 0.050;
 
-    public static double jamVelocity = 100;
+    public static double jamVelocity = 700;
     public static double jamTime = 200;
-    public static double jamPauseTime = 50;
+    public static double jamReversePower = -1;
+    public static double jamReverseTime = 50;
 
     private final Telemetry telemetry;
     private final MotorEx bottomMotor;
@@ -52,6 +53,8 @@ public class Intake {
     public boolean gateClosed = true;
     public boolean wxyzUp = true;
 
+    public boolean antijamEnabled = false;
+
     public Intake(Telemetry telemetry, MotorEx bottomMotor, MotorEx topMotor,
                   ServoEx gate, ServoEx wxyz, RampSensors rampSensors) {
         this.telemetry = telemetry;
@@ -68,16 +71,16 @@ public class Intake {
     }
 
     public void setPower(double power) {
-        topMotor.set(power);
-        bottomMotor.set(power);
+        setPower(power, power);
+    }
+
+    private void setPower(double topPower, double bottomPower) {
+        topMotor.set(topPower);
+        bottomMotor.set(bottomPower);
     }
 
     public void setState(State state) {
         this.state = state;
-        if (state != State.INTAKE && state != State.INTAKE_FULL) {
-            jamDebouncer.reset();
-            pausingForJam = false;
-        }
     }
 
     public void intakeFull() {
@@ -131,6 +134,14 @@ public class Intake {
         setWxyzPosition(wxyzDownPosition);
     }
 
+    public void enableAntijam() {
+        antijamEnabled = true;
+    }
+
+    public void disableAntijam() {
+        antijamEnabled = false;
+    }
+
     public void toggleGate() {
         if (gateClosed) {
             openGate();
@@ -152,28 +163,25 @@ public class Intake {
         bottomVelocity = Math.abs(bottomMotor.getVelocity()) / bottomMotor.getCPR() * 60;
         int pollenCount = rampSensors.getPollenCount();
 
-        if (state == State.INTAKE || state == State.INTAKE_FULL) {
-            boolean topIntaking = state == State.INTAKE_FULL || pollenCount <= 2;
-            boolean bottomIntaking = state == State.INTAKE_FULL || pollenCount < 4;
+        if (state == State.INTAKE) {
+            boolean bottomIntaking = pollenCount < 4;
 
-            if (pausingForJam) {
-                if (jamPauseTimer.milliseconds() < jamPauseTime) {
-                    setPower(0);
+            if (antijamEnabled && pausingForJam) {
+                if (jamPauseTimer.milliseconds() < jamReverseTime) {
+                    setPower(jamReversePower);
                     return;
                 }
 
                 pausingForJam = false;
                 jamDebouncer.reset();
             } else {
-                boolean topJammed = topIntaking && topVelocity < jamVelocity;
                 boolean bottomJammed = bottomIntaking && bottomVelocity < jamVelocity;
-                jamDebouncer.periodic(topJammed || bottomJammed, jamTime, 0);
+                jamDebouncer.periodic(bottomJammed, jamTime, 0);
 
                 if (jamDebouncer.getState()) {
                     jamDebouncer.reset();
                     jamPauseTimer.reset();
                     pausingForJam = true;
-                    setPower(0);
 
                     return;
                 }
@@ -186,25 +194,21 @@ public class Intake {
 
         switch (state) {
             case INTAKE_FULL:
-                topMotor.set(inPower);
-                bottomMotor.set(inTransferPower);
+                setPower(inPower, inTransferPower);
                 break;
             case INTAKE:
-                topMotor.set(isTopFull ? midInPower :
-                        isTopMoreThanFull ? storePower : inPower);
-                bottomMotor.set(isBottomFull ? storePower : inTransferPower);
+                setPower(isTopFull ? midInPower :
+                        isTopMoreThanFull ? storePower : inPower,
+                        isBottomFull ? storePower : inTransferPower);
                 break;
             case OUTTAKE:
-                topMotor.set(outPower);
-                bottomMotor.set(outPower);
+                setPower(outPower);
                 break;
             case STORE:
-                topMotor.set(storePower);
-                bottomMotor.set(storePower);
+                setPower(storePower);
                 break;
             case STOP:
-                topMotor.set(0);
-                bottomMotor.set(0);
+                setPower(0);
                 break;
         }
     }
