@@ -230,7 +230,8 @@ public class BaseTeleOp extends BotOpMode {
         }
 
         if (Turret.manual) {
-            Turret.manualPositionDegrees = 360 * gamepad2.getLeftX();
+            Turret.manualPositionDegrees = 180 - 180 * gamepad2.getLeftX();
+            autoShootEnabled = false;
         }
 
         if (gamepad1.wasJustPressed(Button.DPAD_UP)) {

@@ -23,7 +23,7 @@ public class Intake {
     public static double wxyzUpPosition = 0.75;
     public static double wxyzDownPosition = 0.050;
 
-    public static double jamVelocity = 700;
+    public static double jamVelocity = 800;
     public static double jamTime = 200;
     public static double jamReversePower = -1;
     public static double jamReverseTime = 50;

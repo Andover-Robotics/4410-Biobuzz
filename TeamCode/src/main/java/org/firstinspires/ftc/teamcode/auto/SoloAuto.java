@@ -145,7 +145,7 @@ public class SoloAuto extends BotOpMode {
         return finishSegment(
                 builder
                 .setTangent(Math.toRadians(160))
-                .afterTime(0.5, () -> bot.intake.disableAntijam())
+                .afterTime(0.5, () -> bot.intake.enableAntijam())
                 .splineToSplineHeading(new Pose2d(24, -38, Math.toRadians(180)), Math.toRadians(180))
                 .afterTime(1, () -> bot.intake.downWxyz())
                 .splineToConstantHeading(new Vector2d(-24, -38), Math.toRadians(180))
@@ -218,12 +218,12 @@ public class SoloAuto extends BotOpMode {
                 builder
                 .setTangent(Math.toRadians(225))
                 .afterTime(0.01, () -> bot.intake.downWxyz())
-                .splineToLinearHeading(
+                .splineToSplineHeading(
                         new Pose2d(rightFlower.position.x, rightFlower.position.y + 7.5, rightFlower.heading.log()),
                         Math.toRadians(270)
                 )
-                .splineToLinearHeading(
-                        rightFlower,
+                .splineToConstantHeading(
+                        rightFlower.position,
                         Math.toRadians(270)
                 )
                 .stopAndAdd(new SleepAction(0.25))
@@ -253,8 +253,7 @@ public class SoloAuto extends BotOpMode {
                 .splineToSplineHeading(new Pose2d(24, -48, Math.toRadians(0)), Math.toRadians(180))
                 .splineToConstantHeading(
                         park.position,
-                        Math.toRadians(180),
-                        limitVelocity(45)
+                        Math.toRadians(180)
                 )
         );
     }
@@ -339,7 +338,7 @@ public class SoloAuto extends BotOpMode {
         return finishSegment(
                 builder
                 .setTangent(Math.toRadians(315))
-                .splineToSplineHeading(park, Math.toRadians(270), limitVelocity(45))
+                .splineToSplineHeading(park, Math.toRadians(270))
         );
     }
 
