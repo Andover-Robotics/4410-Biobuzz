@@ -147,10 +147,10 @@ public class SoloAuto extends BotOpMode {
                 builder
                 .stopAndAdd(() -> Shooter.interpolationOffset -= 20)
                 .setTangent(Math.toRadians(160))
-                .splineToSplineHeading(new Pose2d(24, -38, Math.toRadians(180)), Math.toRadians(180))
+                .splineToSplineHeading(new Pose2d(24, -39, Math.toRadians(180)), Math.toRadians(180))
                 .afterTime(0.5, () -> bot.intake.enableAntijam())
                 .afterTime(1, () -> bot.intake.downWxyz())
-                .splineToConstantHeading(new Vector2d(-24, -38), Math.toRadians(180))
+                .splineToConstantHeading(new Vector2d(-24, -39), Math.toRadians(180))
                 .splineToConstantHeading(shoot2.position, Math.toRadians(135))
                 .stopAndAdd(bot.shooter.shootPollen(4))
         );
@@ -272,7 +272,7 @@ public class SoloAuto extends BotOpMode {
         return finishSegment(
                 builder
                 .setTangent(Math.toRadians(270))
-                .splineToConstantHeading(new Vector2d(-18, -35), Math.toRadians(0))
+                .splineToConstantHeading(new Vector2d(-18, -39), Math.toRadians(0))
                 .afterTime(0.3, () -> bot.intake.downWxyz())
                 .splineToConstantHeading(
                         new Vector2d(rightFlower.position.x, rightFlower.position.y + 7.5),

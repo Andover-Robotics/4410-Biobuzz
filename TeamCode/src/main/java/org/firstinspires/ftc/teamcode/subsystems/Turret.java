@@ -24,7 +24,7 @@ public class Turret {
     public static double minDistance = 20;
 
     public static double[] angles = new double[] {0, 90};
-    public static double[] servoPositions = new double[] {0.03, 0.315};
+    public static double[] servoPositions = new double[] {0.015, 0.3};
 
     public static boolean manual = false;
     public static double manualPositionDegrees = 0;
