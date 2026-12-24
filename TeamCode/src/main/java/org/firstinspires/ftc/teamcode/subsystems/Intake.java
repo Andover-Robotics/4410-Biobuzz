@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
@@ -9,30 +8,24 @@ import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.util.BooleanDebouncer;
 
-@Config
 public class Intake {
-    public static double inPower = 1;
-    public static double inTransferPower = 1;
-    public static double outPower = -0.5;
-    public static double midInPower = 0.5;
-    public static double storePower = 0.1;
+    private final double inPower;
+    private final double reducedPower;
+    private final double outPower;
+    private final double storePower;
+    private final int fullThreshold;
 
-    public static double gateOpenPosition = 0.9300;
-    public static double gateClosedPosition = 0.7700;
+    private final double gateOpenPosition;
+    private final double gateClosedPosition;
 
-    public static double wxyzUpPosition = 0.75;
-    public static double wxyzDownPosition = 0.050;
-
-    public static double jamVelocity = 800;
-    public static double jamTime = 200;
-    public static double jamReversePower = -1;
-    public static double jamReverseTime = 50;
+    private final double jamVelocity;
+    private final double jamTime;
+    private final double jamReversePower;
+    private final double jamReverseTime;
 
     private final Telemetry telemetry;
-    private final MotorEx bottomMotor;
-    private final MotorEx topMotor;
+    private final MotorEx motor;
     private final ServoEx gate;
-    private final ServoEx wxyz;
     private final RampSensors rampSensors;
     private final BooleanDebouncer jamDebouncer = new BooleanDebouncer();
     private final ElapsedTime jamPauseTimer = new ElapsedTime();
@@ -47,36 +40,49 @@ public class Intake {
 
     private State state = State.STOP;
     private boolean pausingForJam = false;
-    private double topVelocity;
-    private double bottomVelocity;
-
-    public boolean gateClosed = true;
-    public boolean wxyzUp = true;
+    private double velocity;
+    private boolean gateClosed = true;
 
     public boolean antijamEnabled = false;
 
-    public Intake(Telemetry telemetry, MotorEx bottomMotor, MotorEx topMotor,
-                  ServoEx gate, ServoEx wxyz, RampSensors rampSensors) {
+    public Intake(Telemetry telemetry,
+                  MotorEx motor,
+                  ServoEx gate,
+                  RampSensors rampSensors,
+                  double inPower,
+                  double reducedPower,
+                  double outPower,
+                  double storePower,
+                  int fullThreshold,
+                  double gateOpenPosition,
+                  double gateClosedPosition,
+                  double jamVelocity,
+                  double jamTime,
+                  double jamReversePower,
+                  double jamReverseTime) {
         this.telemetry = telemetry;
-        this.bottomMotor = bottomMotor;
-        this.topMotor = topMotor;
+        this.motor = motor;
         this.gate = gate;
-        this.wxyz = wxyz;
         this.rampSensors = rampSensors;
+        this.inPower = inPower;
+        this.reducedPower = reducedPower;
+        this.outPower = outPower;
+        this.storePower = storePower;
+        this.fullThreshold = fullThreshold;
+        this.gateOpenPosition = gateOpenPosition;
+        this.gateClosedPosition = gateClosedPosition;
+        this.jamVelocity = jamVelocity;
+        this.jamTime = jamTime;
+        this.jamReversePower = jamReversePower;
+        this.jamReverseTime = jamReverseTime;
 
-        bottomMotor.setRunMode(Motor.RunMode.RawPower);
-        topMotor.setRunMode(Motor.RunMode.RawPower);
+        motor.setRunMode(Motor.RunMode.RawPower);
 
         stop();
     }
 
     public void setPower(double power) {
-        setPower(power, power);
-    }
-
-    private void setPower(double topPower, double bottomPower) {
-        topMotor.set(topPower);
-        bottomMotor.set(bottomPower);
+        motor.set(power);
     }
 
     public void setState(State state) {
@@ -108,12 +114,6 @@ public class Intake {
         gate.set(position);
     }
 
-    public void setWxyzPosition(double position) {
-        wxyzUp = Math.abs(wxyzUpPosition - position) < 0.05;
-
-        wxyz.set(position);
-    }
-
     public boolean isGateClosed() {
         return gateClosed;
     }
@@ -126,12 +126,12 @@ public class Intake {
         setGatePosition(gateClosedPosition);
     }
 
-    public void upWxyz() {
-        setWxyzPosition(wxyzUpPosition);
-    }
-
-    public void downWxyz() {
-        setWxyzPosition(wxyzDownPosition);
+    public void toggleGate() {
+        if (gateClosed) {
+            openGate();
+        } else {
+            closeGate();
+        }
     }
 
     public void enableAntijam() {
@@ -142,31 +142,12 @@ public class Intake {
         antijamEnabled = false;
     }
 
-    public void toggleGate() {
-        if (gateClosed) {
-            openGate();
-        } else {
-            closeGate();
-        }
-    }
-
-    public void toggleWxyz() {
-        if (wxyzUp) {
-            downWxyz();
-        } else {
-            upWxyz();
-        }
-    }
-
     public void periodic() {
-        topVelocity = Math.abs(topMotor.getVelocity()) / topMotor.getCPR() * 60;
-        bottomVelocity = Math.abs(bottomMotor.getVelocity()) / bottomMotor.getCPR() * 60;
-        int pollenCount = rampSensors.getPollenCount();
+        velocity = Math.abs(motor.getVelocity()) / motor.getCPR() * 60;
+        boolean rampFull = rampSensors.getPollenCount() >= fullThreshold;
 
-        if (state == State.INTAKE) {
-            boolean bottomIntaking = pollenCount < 4;
-
-            if (antijamEnabled && pausingForJam) {
+        if (state == State.INTAKE && antijamEnabled && !rampFull) {
+            if (pausingForJam) {
                 if (jamPauseTimer.milliseconds() < jamReverseTime) {
                     setPower(jamReversePower);
                     return;
@@ -175,8 +156,7 @@ public class Intake {
                 pausingForJam = false;
                 jamDebouncer.reset();
             } else {
-                boolean bottomJammed = bottomIntaking && bottomVelocity < jamVelocity;
-                jamDebouncer.periodic(bottomJammed, jamTime, 0);
+                jamDebouncer.periodic(velocity < jamVelocity, jamTime, 0);
 
                 if (jamDebouncer.getState()) {
                     jamDebouncer.reset();
@@ -186,20 +166,17 @@ public class Intake {
                     return;
                 }
             }
+        } else {
+            pausingForJam = false;
+            jamDebouncer.reset();
         }
-
-        boolean isTopFull = pollenCount == 2;
-        boolean isTopMoreThanFull = pollenCount > 2;
-        boolean isBottomFull = pollenCount >= 4;
 
         switch (state) {
             case INTAKE_FULL:
-                setPower(inPower, inTransferPower);
+                setPower(inPower);
                 break;
             case INTAKE:
-                setPower(isTopFull ? midInPower :
-                        isTopMoreThanFull ? storePower : inPower,
-                        isBottomFull ? storePower : inTransferPower);
+                setPower(rampFull ? reducedPower : inPower);
                 break;
             case OUTTAKE:
                 setPower(outPower);
@@ -214,8 +191,7 @@ public class Intake {
     }
 
     public void updateTelemetry() {
-        telemetry.addData("Intake/Top velocity", topVelocity);
-        telemetry.addData("Intake/Bottom velocity", bottomVelocity);
+        telemetry.addData("Intake/Velocity", velocity);
     }
 
     public State getState() {

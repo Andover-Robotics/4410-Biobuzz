@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.InstantAction;
 import com.acmerobotics.roadrunner.SequentialAction;
@@ -17,45 +16,22 @@ import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.util.BooleanDebouncer;
 import org.firstinspires.ftc.teamcode.util.CustomActions;
 
-@Config
 public class Shooter {
-    public static double kP = 0.025;
-    public static double kI = 0;
-    public static double kD = 0;
-    public static double kF = 0.00255;
-    public static double windupRange = 0;
-    public static boolean voltageCompensation = true;
+    private final double kP;
+    private final double kI;
+    private final double kD;
+    private final double kF;
+    private final double windupRange;
 
-    public static double velocityTolerance = 100;
-    public static double inToleranceTime = 250;
-    public static double currentSampleInterval = 250;
+    private final double velocityTolerance;
+    private final double inToleranceTime;
+    private final double currentSampleInterval;
 
-    public static boolean manual = false;
-    public static double manualVelocity = 0;
+    public boolean manual = false;
+    public double manualVelocity = 0;
 
-    public static double[] shootTimes = {60, 120, 200, 400};
-
-    public static double minDistance = 37;
-    public static double maxDistance = 58;
-
-    public static double sotmGain = 3.5;
-    public static int interpolationOffset = -70;
-
-    private static final InterpLUT VELOCITY_LOOKUP_TABLE = new InterpLUT()
-            .add(37, 3050)
-            .add(40, 3070)
-            .add(43, 3070)
-            .add(46, 3070)
-            .add(49, 3125)
-            .add(52, 3150)
-            .add(55, 3165)
-            .add(58, 3170)
-            .createLUT();
-
-    private static final InterpLUT FLIGHT_TIME_LOOKUP_TABLE = new InterpLUT()
-            .add(minDistance, 0.75)
-            .add(maxDistance, 0.75)
-            .createLUT();
+    private final double[] shootTimes;
+    private final InterpLUT velocityLookupTable;
 
     private final Telemetry telemetry;
     private final MotorEx motor1;
@@ -76,22 +52,47 @@ public class Shooter {
 
     private boolean shooting;
 
-    public Shooter(Telemetry telemetry, MotorEx motor1, MotorEx motor2,
-                   VoltageSensor voltageSensor,
-                   Intake intake, Turret turret) {
+    public Shooter(
+        Telemetry telemetry,
+        MotorEx motor1,
+        MotorEx motor2,
+        VoltageSensor voltageSensor,
+        Intake intake,
+        Turret turret,
+        double kP,
+        double kI,
+        double kD,
+        double kF,
+        double windupRange,
+        double velocityTolerance,
+        double inToleranceTime,
+        double currentSampleInterval,
+        double[] shootTimes,
+        InterpLUT velocityLookupTable
+    ) {
         this.telemetry = telemetry;
         this.motor1 = motor1;
         this.motor2 = motor2;
         this.voltageSensor = voltageSensor;
         this.intake = intake;
         this.turret = turret;
+        this.kP = kP;
+        this.kI = kI;
+        this.kD = kD;
+        this.kF = kF;
+        this.windupRange = windupRange;
+        this.velocityTolerance = velocityTolerance;
+        this.inToleranceTime = inToleranceTime;
+        this.currentSampleInterval = currentSampleInterval;
+        this.shootTimes = shootTimes.clone();
+        this.velocityLookupTable = velocityLookupTable;
 
         this.motor1.setRunMode(Motor.RunMode.RawPower);
         this.motor2.setRunMode(Motor.RunMode.RawPower);
         this.motor2.setInverted(true);
 
-        controller = new PIDFController(kP, kI, kD, kF);
-        controller.integrationControl.setIntegrationBounds(-windupRange, windupRange);
+        controller = new PIDFController(this.kP, this.kI, this.kD, this.kF);
+        controller.integrationControl.setIntegrationBounds(-this.windupRange, this.windupRange);
     }
 
     public void periodic() {
@@ -104,15 +105,9 @@ public class Shooter {
             return;
         }
 
-        controller.setPIDF(kP, kI, kD, kF);
-        controller.integrationControl.setIntegrationBounds(-windupRange, windupRange);
-        double outputVolts = controller.calculate(realVelocity, targetVelocity);
+        double outputVoltage = controller.calculate(realVelocity, targetVelocity);
 
-        if (voltageCompensation) {
-            setPower(outputVolts / voltageSensor.getVoltage());
-        } else {
-            setPower(outputVolts);
-        }
+        setPower(outputVoltage / voltageSensor.getVoltage());
     }
 
     public void updateTelemetry() {
@@ -129,8 +124,7 @@ public class Shooter {
             return manualVelocity;
         }
 
-        return interpolationOffset + VELOCITY_LOOKUP_TABLE.get(turret.getDistanceToGoal())
-                + sotmGain * turret.getDistanceToGoalRate();
+        return velocityLookupTable.get(turret.getDistanceToGoal());
     }
 
     private void updateMotorData() {
@@ -200,6 +194,10 @@ public class Shooter {
         return realVelocity;
     }
 
+    public double getFlightTime(double distanceToGoal) {
+        return turret.getFlightTime(distanceToGoal);
+    }
+
     public boolean inTolerance() {
         return toleranceDebouncer.getState();
     }
@@ -220,7 +218,7 @@ public class Shooter {
         return shooting;
     }
 
-    public Action shootPollen(double shootTimeMs) {
+    public Action shootPollen(double shootTime) {
         Action action = new SequentialAction(
                 new InstantAction(() -> shooting = true),
                 enableAction(),
@@ -228,7 +226,7 @@ public class Shooter {
                 new InstantAction(intake::openGate),
                 new SleepAction(0.1),
                 new InstantAction(intake::intakeFull),
-                new SleepAction(shootTimeMs / 1000.0),
+                new SleepAction(shootTime),
                 new InstantAction(intake::closeGate),
                 new InstantAction(intake::intake),
                 new InstantAction(() -> shooting = false)
@@ -239,9 +237,5 @@ public class Shooter {
 
     public Action shootPollen(int count) {
         return shootPollen(shootTimes[count - 1]);
-    }
-
-    public static double getFlightTime(double distanceToGoal) {
-        return FLIGHT_TIME_LOOKUP_TABLE.get(distanceToGoal);
     }
 }

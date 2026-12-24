@@ -1,27 +1,28 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
+import com.seattlesolvers.solverslib.util.InterpLUT;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.auto.config.Localizer;
 
-@Config
 public class Turret {
-    public final Vector2d leftTarget;
-    public final Vector2d rightTarget;
+    private final Vector2d leftTarget;
+    private final Vector2d rightTarget;
     private Vector2d aimPoint;
     
     private final Vector2d shooterOffset;
 
-    public final double lowLimit;
-    public final double highLimit;
+    private final double lowLimit;
+    private final double highLimit;
+    private final double minDistance;
+    private final double maxDistance;
     
-    public final double[] angles;
-    public final double[] servoPositions;
+    private final double[] angles;
+    private final double[] servoPositions;
 
     private boolean manual = false;
     private double manualPosition = 0;
@@ -29,17 +30,13 @@ public class Turret {
     private final Telemetry telemetry;
     private final Localizer localizer;
     private final ServoEx servo;
+    private final InterpLUT flightTimeLookupTable;
 
-    private double distancetoGoalRaw;
     private double distanceToGoal;
-    private double distanceToGoalRate;
     private double angleToGoal;
     private double targetPosition;
     private double adjustable;
     private boolean outOfRange;
-
-    public double stillVelocityTolerance = Double.POSITIVE_INFINITY;
-    private boolean still = false;
 
     public Turret(
             Vector2d leftTarget,
@@ -47,11 +44,14 @@ public class Turret {
             Vector2d shooterOffset,
             double lowLimit,
             double highLimit,
+            double minDistance,
+            double maxDistance,
             Telemetry telemetry, 
             Localizer localizer, 
             ServoEx servo,
             double[] angles,
-            double[] servoPositions
+            double[] servoPositions,
+            InterpLUT flightTimeLookupTable
     ) {
         this.leftTarget = leftTarget;
         this.rightTarget = rightTarget;
@@ -59,6 +59,8 @@ public class Turret {
 
         this.lowLimit = lowLimit;
         this.highLimit = highLimit;
+        this.minDistance = minDistance;
+        this.maxDistance = maxDistance;
         
         this.telemetry = telemetry;
         this.localizer = localizer;
@@ -67,12 +69,13 @@ public class Turret {
         
         this.angles = angles;
         this.servoPositions = servoPositions;
+        this.flightTimeLookupTable = flightTimeLookupTable;
     }
 
     public void periodic(PoseVelocity2d robotVelocity) {
         outOfRange = false;
 
-        double requestedPosition = calculateTargetPositionDegrees(robotVelocity);
+        double requestedPosition = calculateTargetPosition(robotVelocity);
 
         if (!manual) {
             requestedPosition = targetPosition + Math.IEEEremainder(
@@ -89,8 +92,7 @@ public class Turret {
         } else {
             outOfRange = outOfRange
                     || (Math.abs(Math.IEEEremainder(requestedPosition - targetPosition, 360.0)) > 1e-6)
-                    || (servoPosition < 0 || servoPosition > 1)
-                    || (distancetoGoalRaw < Shooter.minDistance || distancetoGoalRaw > Shooter.maxDistance);
+                    || (servoPosition < 0 || servoPosition > 1);
         }
 
         if (manual) {
@@ -102,14 +104,12 @@ public class Turret {
         telemetry.addData("Turret/Out of range", outOfRange);
         if (!manual && aimPoint != null) {
             telemetry.addData("Turret/Goal distance", distanceToGoal);
-            telemetry.addData("Turret/Goal distance rate", distanceToGoalRate);
         }
     }
 
-    private double calculateTargetPositionDegrees(PoseVelocity2d robotVelocity) {
+    private double calculateTargetPosition(PoseVelocity2d robotVelocity) {
         if (manual) {
             aimPoint = new Vector2d(0, 0);
-            distanceToGoalRate = 0;
             distanceToGoal = 0;
             angleToGoal = 0;
             return manualPosition;
@@ -119,21 +119,15 @@ public class Turret {
         Vector2d rotatedShooterOffset = robotPose.heading.times(shooterOffset);
         aimPoint = getAimPoint(robotPose.position);
         Vector2d delta = aimPoint.minus(robotPose.position.plus(rotatedShooterOffset));
+        double uncompensatedDistance = delta.norm();
+        outOfRange = outOfRange || uncompensatedDistance < minDistance
+                || uncompensatedDistance > maxDistance;
 
         Vector2d fieldVelocity = robotPose.heading.times(robotVelocity.linearVel);
-        Vector2d shooterVelocity = fieldVelocity.plus(
-                new Vector2d(-rotatedShooterOffset.y, rotatedShooterOffset.x).times(robotVelocity.angVel));
-
-        double range = delta.norm();
-        distanceToGoalRate = range > 1e-9 ? -delta.dot(shooterVelocity) / range: 0;
-
-        distancetoGoalRaw = delta.norm();
 
         if (fieldVelocity.norm() > 1e-2) {
             delta = applyVelocityCompensation(fieldVelocity, delta);
         }
-
-        still = fieldVelocity.norm() < stillVelocityTolerance;
 
         distanceToGoal = delta.norm();
         angleToGoal = Math.IEEEremainder(Math.atan2(delta.y, delta.x) - robotPose.heading.toDouble(), 2 * Math.PI);
@@ -149,13 +143,13 @@ public class Turret {
         return robotPose.x > 0 ? rightTarget : leftTarget;
     }
 
-    private static Vector2d applyVelocityCompensation(
+    private Vector2d applyVelocityCompensation(
             Vector2d fieldVelocity,
             Vector2d uncompensatedDelta
     ) {
         Vector2d compensatedDelta = uncompensatedDelta;
         for (int i = 0; i < 10; i++) {
-            double flightTime = Shooter.getFlightTime(compensatedDelta.norm());
+            double flightTime = getFlightTime(compensatedDelta.norm());
             compensatedDelta = uncompensatedDelta.minus(fieldVelocity.times(flightTime));
         }
         return compensatedDelta;
@@ -172,13 +166,13 @@ public class Turret {
         return Math.max(lowLimit, Math.min(highLimit, position));
     }
 
-    private double angleToServoPosition(double angleDegrees) {
+    private double angleToServoPosition(double angle) {
         double angleRange = angles[1] - angles[0];
         if (Math.abs(angleRange) < 1e-9) {
             return servoPositions[0];
         }
 
-        double interpolation = (angleDegrees - angles[0]) / angleRange;
+        double interpolation = (angle - angles[0]) / angleRange;
         return servoPositions[0]
                 + interpolation * (servoPositions[1] - servoPositions[0]);
     }
@@ -195,8 +189,8 @@ public class Turret {
         return distanceToGoal;
     }
 
-    public double getDistanceToGoalRate() {
-        return distanceToGoalRate;
+    public double getFlightTime(double distanceToGoal) {
+        return flightTimeLookupTable.get(distanceToGoal);
     }
 
     public double getAngleToGoal() {
@@ -213,10 +207,6 @@ public class Turret {
 
     public void setAdjustable(double adjustable) {
         this.adjustable = adjustable;
-    }
-
-    public boolean isStill() {
-        return still;
     }
     
     public void enableManual() {
