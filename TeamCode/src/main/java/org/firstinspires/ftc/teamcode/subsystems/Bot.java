@@ -68,11 +68,13 @@ public class Bot {
                 800,
                 200,
                 -1,
-                50);
+                50,
+                50,
+                3000);
 
         Turret pollenTurret = new Turret(
-                new Vector2d(-12, -12),
-                new Vector2d(12, -13),
+                new Vector2d(-12, -14),
+                new Vector2d(12, -11.5),
                 new Vector2d(-0.726, 0),
                 -5,
                 310,
@@ -84,7 +86,7 @@ public class Bot {
                 new ServoEx(hardwareMap, "turret1"),
                 new ServoEx(hardwareMap, "pollenTurret2"),
                 new double[] {0, 90},
-                new double[] {0.03, 0.315},
+                new double[] {0.03, 0.31},
                 new InterpLUT()
                         .add(37, 0.75)
                         .add(58, 0.75)
@@ -147,7 +149,9 @@ public class Bot {
                 800,
                 200,
                 -1,
-                50);
+                50,
+                50,
+                3000);
 
         Turret nectarTurret = new Turret(
                 new Vector2d(-12, -12),

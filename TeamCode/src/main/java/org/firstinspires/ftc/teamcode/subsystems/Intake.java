@@ -22,6 +22,8 @@ public class Intake {
     private final double jamTime;
     private final double jamReversePower;
     private final double jamReverseTime;
+    private final double stallVelocity;
+    private final double stallTime;
 
     private final Telemetry telemetry;
     private final String telemetryPrefix;
@@ -29,6 +31,7 @@ public class Intake {
     private final ServoEx gate;
     private final RampSensors rampSensors;
     private final BooleanDebouncer jamDebouncer = new BooleanDebouncer();
+    private final BooleanDebouncer stallDebouncer = new BooleanDebouncer();
     private final ElapsedTime jamPauseTimer = new ElapsedTime();
 
     public enum State {
@@ -61,7 +64,9 @@ public class Intake {
                   double jamVelocity,
                   double jamTime,
                   double jamReversePower,
-                  double jamReverseTime) {
+                  double jamReverseTime,
+                  double stallVelocity,
+                  double stallTime) {
         this.telemetry = telemetry;
         this.telemetryPrefix = telemetryPrefix;
         this.motor = motor;
@@ -78,6 +83,8 @@ public class Intake {
         this.jamTime = jamTime;
         this.jamReversePower = jamReversePower;
         this.jamReverseTime = jamReverseTime;
+        this.stallVelocity = stallVelocity;
+        this.stallTime = stallTime;
 
         motor.setRunMode(Motor.RunMode.RawPower);
 
@@ -148,8 +155,14 @@ public class Intake {
     public void periodic() {
         velocity = Math.abs(motor.getVelocity()) / motor.getCPR() * 60;
         boolean rampFull = rampSensors.getPollenCount() >= fullThreshold;
+        boolean collecting = state == State.INTAKE && !rampFull;
 
-        if (state == State.INTAKE && antijamEnabled && !rampFull) {
+        stallDebouncer.periodic(collecting && velocity < stallVelocity, stallTime, 0);
+        if (stallDebouncer.getState()) {
+            disableAntijam();
+        }
+
+        if (collecting && antijamEnabled) {
             if (pausingForJam) {
                 if (jamPauseTimer.milliseconds() < jamReverseTime) {
                     setPower(jamReversePower);

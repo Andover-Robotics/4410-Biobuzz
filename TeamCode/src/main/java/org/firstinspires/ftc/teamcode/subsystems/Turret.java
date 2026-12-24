@@ -216,6 +216,10 @@ public class Turret {
     public void setAdjustable(double adjustable) {
         this.adjustable = adjustable;
     }
+
+    public void changeAdjustable(double delta) {
+        adjustable += delta;
+    }
     
     public void enableManual() {
         manual = true;

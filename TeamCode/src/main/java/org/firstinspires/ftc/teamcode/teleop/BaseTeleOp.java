@@ -26,7 +26,7 @@ public class BaseTeleOp extends BotOpMode {
     }
 
     public static double driveCurveGain = 3.5;
-    public static double maxAutoShootGoalRate = 2;
+    public static double maxAutoShootGoalRate = 1.5;
 
     private boolean sotmEnabled = true;
     private boolean autoShootEnabled = false;
