@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.Pose2d;
-import com.acmerobotics.roadrunner.PoseVelocity2d;
+import com.acmerobotics.roadrunner.Vector2d;
 
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
@@ -12,12 +12,12 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
+import com.seattlesolvers.solverslib.util.InterpLUT;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.auto.config.MecanumDrive;
+import org.firstinspires.ftc.teamcode.auto.config.PinpointLocalizer;
 import org.firstinspires.ftc.teamcode.subsystems.sensors.Limelight;
-
-import java.util.List;
 
 @Config
 public class Bot {
@@ -27,55 +27,179 @@ public class Bot {
 
     public final MecanumDrive drive;
     public final VoltageSensor voltageSensor;
-    public final Display display;
-    public final Intake intake;
-    public final RampSensors rampSensors;
-    public final Turret turret;
-    public final Shooter shooter;
+    public final ShootingGroup pollen;
+    public final ShootingGroup nectar;
+    public final Wxyz wxyz;
     public Limelight limelight = null;
 
     public Bot(HardwareMap hardwareMap, Telemetry telemetry) {
         this.hardwareMap = hardwareMap;
         this.telemetry = telemetry;
 
-        rampSensors = new RampSensors(
+        PinpointLocalizer localizer = new PinpointLocalizer(hardwareMap);
+        drive = new MecanumDrive(hardwareMap, localizer);
+        voltageSensor = hardwareMap.voltageSensor.iterator().next();
+
+        RampSensors pollenRampSensors = new RampSensors(
                 telemetry,
+                "Pollen",
+                20,
+                50,
                 hardwareMap.get(DigitalChannel.class, "rampBB4"),
                 hardwareMap.get(DigitalChannel.class, "rampBB3"),
                 hardwareMap.get(DigitalChannel.class, "rampBB2"),
                 hardwareMap.get(DigitalChannel.class, "rampBB1"));
 
-        MotorEx intakeMotor1 = new MotorEx(hardwareMap, "intake1", Motor.GoBILDA.RPM_1150);
-        MotorEx intakeMotor2 = new MotorEx(hardwareMap, "intake2", Motor.GoBILDA.RPM_1150);
-        intakeMotor1.setInverted(true);
-        intake = new Intake(
+        MotorEx pollenIntakeMotor = new MotorEx(hardwareMap, "intake1", Motor.GoBILDA.RPM_1150);
+        pollenIntakeMotor.setInverted(true);
+        Intake pollenIntake = new Intake(
                 telemetry,
-                intakeMotor1, intakeMotor2,
+                "Pollen",
+                pollenIntakeMotor,
                 new ServoEx(hardwareMap, "gate"),
-                new ServoEx(hardwareMap, "wxyz"),
-                rampSensors);
+                pollenRampSensors,
+                1,
+                0.5,
+                -0.5,
+                0.1,
+                4,
+                0.93,
+                0.77,
+                800,
+                200,
+                -1,
+                50);
 
-        drive = new MecanumDrive(hardwareMap);
-
-        turret = new Turret(telemetry, drive.localizer,
-                new ServoEx(hardwareMap, "turret1"),
-                new ServoEx(hardwareMap, "turret2"));
-
-        display = new Display(telemetry, List.of(
-                new ServoEx(hardwareMap, "display1"),
-                new ServoEx(hardwareMap, "display2"),
-                new ServoEx(hardwareMap, "display3"),
-                new ServoEx(hardwareMap, "display4")),
-                turret, rampSensors);
-
-        voltageSensor = hardwareMap.voltageSensor.iterator().next();
-        shooter = new Shooter(
+        Turret pollenTurret = new Turret(
+                new Vector2d(-12, -12),
+                new Vector2d(12, -13),
+                new Vector2d(-0.726, 0),
+                -5,
+                310,
+                37,
+                58,
                 telemetry,
+                "Pollen",
+                localizer,
+                new ServoEx(hardwareMap, "turret1"),
+                new ServoEx(hardwareMap, "pollenTurret2"),
+                new double[] {0, 90},
+                new double[] {0.03, 0.315},
+                new InterpLUT()
+                        .add(37, 0.75)
+                        .add(58, 0.75)
+                        .createLUT());
+
+        Shooter pollenShooter = new Shooter(
+                telemetry,
+                "Nectar",
                 new MotorEx(hardwareMap, "shooter1", Motor.GoBILDA.BARE),
                 new MotorEx(hardwareMap, "shooter2", Motor.GoBILDA.BARE),
                 voltageSensor,
-                intake,
-                turret);
+                pollenIntake,
+                pollenTurret,
+                0.025,
+                0,
+                0,
+                0.00255,
+                0,
+                100,
+                250,
+                250,
+                new double[] {60, 120, 200, 400},
+                new InterpLUT()
+                        .add(37, 3050)
+                        .add(40, 3070)
+                        .add(43, 3070)
+                        .add(46, 3070)
+                        .add(49, 3125)
+                        .add(52, 3150)
+                        .add(55, 3165)
+                        .add(58, 3170)
+                        .createLUT());
+
+        pollen = new ShootingGroup(pollenIntake, pollenShooter, pollenTurret, pollenRampSensors, localizer);
+
+        RampSensors nectarRampSensors = new RampSensors(
+                telemetry,
+                "Nectar",
+                20,
+                50,
+                hardwareMap.get(DigitalChannel.class, "nectarRampBB1"),
+                hardwareMap.get(DigitalChannel.class, "nectarRampBB2"),
+                hardwareMap.get(DigitalChannel.class, "nectarRampBB3"));
+
+        MotorEx nectarIntakeMotor = new MotorEx(hardwareMap, "intake2", Motor.GoBILDA.RPM_1150);
+        nectarIntakeMotor.setInverted(false);
+        Intake nectarIntake = new Intake(
+                telemetry,
+                "Nectar",
+                nectarIntakeMotor,
+                new ServoEx(hardwareMap, "nectarGate"),
+                nectarRampSensors,
+                1,
+                0.5,
+                -0.5,
+                0.1,
+                3,
+                0.93,
+                0.77,
+                800,
+                200,
+                -1,
+                50);
+
+        Turret nectarTurret = new Turret(
+                new Vector2d(-12, -12),
+                new Vector2d(12, -13),
+                new Vector2d(-0.726, 0),
+                -5,
+                310,
+                37,
+                58,
+                telemetry,
+                "Nectar",
+                localizer,
+                new ServoEx(hardwareMap, "turret2"),
+                new ServoEx(hardwareMap, "nectarTurret2"),
+                new double[] {0, 90},
+                new double[] {0.03, 0.315},
+                new InterpLUT()
+                        .add(37, 0.75)
+                        .add(58, 0.75)
+                        .createLUT());
+
+        Shooter nectarShooter = new Shooter(
+                telemetry,
+                "Nectar",
+                new MotorEx(hardwareMap, "nectarShooter1", Motor.GoBILDA.BARE),
+                new MotorEx(hardwareMap, "nectarShooter2", Motor.GoBILDA.BARE),
+                voltageSensor,
+                nectarIntake,
+                nectarTurret,
+                0.025,
+                0,
+                0,
+                0.00255,
+                0,
+                100,
+                250,
+                250,
+                new double[] {60, 120, 200, 400},
+                new InterpLUT()
+                        .add(37, 3050)
+                        .add(40, 3070)
+                        .add(43, 3070)
+                        .add(46, 3070)
+                        .add(49, 3125)
+                        .add(52, 3150)
+                        .add(55, 3165)
+                        .add(58, 3170)
+                        .createLUT());
+
+        nectar = new ShootingGroup(nectarIntake, nectarShooter, nectarTurret, nectarRampSensors, localizer);
+
+        wxyz = new Wxyz(new ServoEx(hardwareMap, "wxyz"), 0.75, 0.05);
     }
 
     public void init() {
@@ -85,22 +209,18 @@ public class Bot {
         limelight = new Limelight(
                 telemetry,
                 hardwareMap.get(Limelight3A.class,"limelight"),
-                turret);
+                pollen.turret);
     }
 
     public void periodic() {
-        PoseVelocity2d robotVelocity = drive.updatePoseEstimate();
+        drive.updatePoseEstimate();
 
-        turret.periodic(robotVelocity);
+        pollen.periodic();
+        nectar.periodic();
 
         if (limelight != null) {
             limelight.periodic();
         }
-
-        rampSensors.periodic();
-        intake.periodic();
-        shooter.periodic();
-        display.periodic();
 
         updateTelemetry();
         telemetry.update();
@@ -114,11 +234,16 @@ public class Bot {
     }
 
     public void stop() {
-        shooter.disable();
-        shooter.periodic();
-        intake.closeGate();
-        intake.stop();
-        intake.periodic();
+        stop(pollen);
+        stop(nectar);
+    }
+
+    private void stop(ShootingGroup group) {
+        group.shooter.disable();
+        group.shooter.periodic();
+        group.intake.closeGate();
+        group.intake.stop();
+        group.intake.periodic();
     }
 
     public void updateTelemetry() {
@@ -127,11 +252,8 @@ public class Bot {
         telemetry.addData("Bot/Y", pose.position.y);
         telemetry.addData("Bot/Heading", Math.toDegrees(pose.heading.toDouble()));
 
-        intake.updateTelemetry();
-        rampSensors.updateTelemetry();
-        display.updateTelemetry();
-        turret.updateTelemetry();
-        shooter.updateTelemetry();
+        pollen.updateTelemetry();
+        nectar.updateTelemetry();
         if (limelight != null) {
             limelight.updateTelemetry();
         }

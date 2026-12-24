@@ -219,6 +219,10 @@ public final class MecanumDrive {
     }
 
     public MecanumDrive(HardwareMap hardwareMap) {
+        this(hardwareMap, (Localizer) null);
+    }
+
+    public MecanumDrive(HardwareMap hardwareMap, Localizer localizer) {
         LynxFirmware.throwIfModulesAreOutdated(hardwareMap);
 
         for (LynxModule module : hardwareMap.getAll(LynxModule.class)) {
@@ -245,7 +249,7 @@ public final class MecanumDrive {
 
         voltageSensor = hardwareMap.voltageSensor.iterator().next();
 
-        localizer = new PinpointLocalizer(hardwareMap);
+        this.localizer = localizer == null ? new PinpointLocalizer(hardwareMap) : localizer;
 
         FlightRecorder.write("MECANUM_PARAMS", PARAMS);
     }

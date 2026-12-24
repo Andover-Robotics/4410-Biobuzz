@@ -28,6 +28,7 @@ public final class PinpointLocalizer implements Localizer {
     public final GoBildaPinpointDriver.EncoderDirection initialParDirection, initialPerpDirection;
 
     private Pose2d currentPose = new Pose2d(0, 0, 0);
+    private PoseVelocity2d velocity = new PoseVelocity2d(new Vector2d(0, 0), 0);
 
     public PinpointLocalizer(HardwareMap hardwareMap) {
         // TODO: make sure your config has a Pinpoint device with this name
@@ -63,6 +64,10 @@ public final class PinpointLocalizer implements Localizer {
         return currentPose;
     }
 
+    public PoseVelocity2d getVelocity() {
+        return velocity;
+    }
+
     @Override
     public PoseVelocity2d update() {
         driver.update();
@@ -71,8 +76,10 @@ public final class PinpointLocalizer implements Localizer {
             Vector2d worldVelocity = new Vector2d(driver.getVelX(DistanceUnit.INCH), driver.getVelY(DistanceUnit.INCH));
             Vector2d robotVelocity = Rotation2d.fromDouble(-currentPose.heading.log()).times(worldVelocity);
 
-            return new PoseVelocity2d(robotVelocity, driver.getHeadingVelocity(UnnormalizedAngleUnit.RADIANS));
+            velocity = new PoseVelocity2d(robotVelocity, driver.getHeadingVelocity(UnnormalizedAngleUnit.RADIANS));
+        } else {
+            velocity = new PoseVelocity2d(new Vector2d(0, 0), 0);
         }
-        return new PoseVelocity2d(new Vector2d(0, 0), 0);
+        return velocity;
     }
 }

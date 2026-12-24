@@ -28,8 +28,10 @@ public class Turret {
     private double manualPosition = 0;
     
     private final Telemetry telemetry;
+    private final String telemetryPrefix;
     private final Localizer localizer;
-    private final ServoEx servo;
+    private final ServoEx servo1;
+    private final ServoEx servo2;
     private final InterpLUT flightTimeLookupTable;
 
     private double distanceToGoal;
@@ -46,9 +48,11 @@ public class Turret {
             double highLimit,
             double minDistance,
             double maxDistance,
-            Telemetry telemetry, 
+            Telemetry telemetry,
+            String telemetryPrefix,
             Localizer localizer, 
-            ServoEx servo,
+            ServoEx servo1,
+            ServoEx servo2,
             double[] angles,
             double[] servoPositions,
             InterpLUT flightTimeLookupTable
@@ -63,9 +67,11 @@ public class Turret {
         this.maxDistance = maxDistance;
         
         this.telemetry = telemetry;
+        this.telemetryPrefix = telemetryPrefix;
         this.localizer = localizer;
         
-        this.servo = servo;
+        this.servo1 = servo1;
+        this.servo2 = servo2;
         
         this.angles = angles;
         this.servoPositions = servoPositions;
@@ -96,14 +102,16 @@ public class Turret {
         }
 
         if (manual) {
-            servo.set(servoPosition);
+            servo1.set(servoPosition);
+            servo2.set(servoPosition);
         }
     }
 
     public void updateTelemetry() {
-        telemetry.addData("Turret/Out of range", outOfRange);
+        String prefix = telemetryPrefix.isEmpty() ? "Turret/" : telemetryPrefix + "/Turret ";
+        telemetry.addData(prefix + "Out of range", outOfRange);
         if (!manual && aimPoint != null) {
-            telemetry.addData("Turret/Goal distance", distanceToGoal);
+            telemetry.addData(prefix + "Goal distance", distanceToGoal);
         }
     }
 

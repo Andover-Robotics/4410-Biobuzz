@@ -24,6 +24,7 @@ public class Intake {
     private final double jamReverseTime;
 
     private final Telemetry telemetry;
+    private final String telemetryPrefix;
     private final MotorEx motor;
     private final ServoEx gate;
     private final RampSensors rampSensors;
@@ -46,6 +47,7 @@ public class Intake {
     public boolean antijamEnabled = false;
 
     public Intake(Telemetry telemetry,
+                  String telemetryPrefix,
                   MotorEx motor,
                   ServoEx gate,
                   RampSensors rampSensors,
@@ -61,6 +63,7 @@ public class Intake {
                   double jamReversePower,
                   double jamReverseTime) {
         this.telemetry = telemetry;
+        this.telemetryPrefix = telemetryPrefix;
         this.motor = motor;
         this.gate = gate;
         this.rampSensors = rampSensors;
@@ -191,7 +194,9 @@ public class Intake {
     }
 
     public void updateTelemetry() {
-        telemetry.addData("Intake/Velocity", velocity);
+        telemetry.addData(
+                telemetryPrefix.isEmpty() ? "Intake/Velocity" : telemetryPrefix + "/Intake velocity",
+                velocity);
     }
 
     public State getState() {

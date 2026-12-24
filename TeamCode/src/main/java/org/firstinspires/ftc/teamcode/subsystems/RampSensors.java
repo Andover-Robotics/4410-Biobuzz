@@ -34,17 +34,20 @@ public class RampSensors {
     }
 
     private final Telemetry telemetry;
+    private final String telemetryPrefix;
     private final BreakBeam[] breakBeams;
     private final double blockedDebounceTime;
     private final double clearDebounceTime;
 
     public RampSensors(
             Telemetry telemetry,
+            String telemetryPrefix,
             double blockedDebounceTime,
             double clearDebounceTime,
             DigitalChannel... channels
     ) {
         this.telemetry = telemetry;
+        this.telemetryPrefix = telemetryPrefix;
         this.blockedDebounceTime = blockedDebounceTime;
         this.clearDebounceTime = clearDebounceTime;
         breakBeams = new BreakBeam[channels.length];
@@ -79,8 +82,12 @@ public class RampSensors {
     }
 
     public void updateTelemetry() {
+        if (!telemetryPrefix.isEmpty()) {
+            telemetry.addData(telemetryPrefix + "/Ramp count", getPollenCount());
+        }
+        String prefix = telemetryPrefix.isEmpty() ? "Ramp/Pollen position " : telemetryPrefix + "/Ramp sensor ";
         for (int i = 0; i < breakBeams.length; i++) {
-            telemetry.addData("Ramp/Pollen position " + i, hasPollen(i));
+            telemetry.addData(prefix + i, hasPollen(i));
         }
     }
 }

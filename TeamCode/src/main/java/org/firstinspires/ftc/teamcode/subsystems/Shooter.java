@@ -34,6 +34,7 @@ public class Shooter {
     private final InterpLUT velocityLookupTable;
 
     private final Telemetry telemetry;
+    private final String telemetryPrefix;
     private final MotorEx motor1;
     private final MotorEx motor2;
     private final VoltageSensor voltageSensor;
@@ -54,6 +55,7 @@ public class Shooter {
 
     public Shooter(
         Telemetry telemetry,
+        String telemetryPrefix,
         MotorEx motor1,
         MotorEx motor2,
         VoltageSensor voltageSensor,
@@ -71,6 +73,7 @@ public class Shooter {
         InterpLUT velocityLookupTable
     ) {
         this.telemetry = telemetry;
+        this.telemetryPrefix = telemetryPrefix;
         this.motor1 = motor1;
         this.motor2 = motor2;
         this.voltageSensor = voltageSensor;
@@ -111,12 +114,13 @@ public class Shooter {
     }
 
     public void updateTelemetry() {
-        telemetry.addData("Shooter/Enabled", enabled);
-        telemetry.addData("Shooter/Target velocity", targetVelocity);
-        telemetry.addData("Shooter/Actual velocity", realVelocity);
-        telemetry.addData("Shooter/In tolerance", inTolerance());
-        telemetry.addData("Shooter/Encoder", usingPrimaryEncoder ? "PRIMARY" : "BACKUP");
-        telemetry.addData("Shooter/Motor disconnect detected", shooterMotorDisconnected);
+        String prefix = telemetryPrefix.isEmpty() ? "Shooter/" : telemetryPrefix + "/Shooter ";
+        telemetry.addData(prefix + "Enabled", enabled);
+        telemetry.addData(prefix + "Target velocity", targetVelocity);
+        telemetry.addData(prefix + "Actual velocity", realVelocity);
+        telemetry.addData(prefix + "In tolerance", inTolerance());
+        telemetry.addData(prefix + "Encoder", usingPrimaryEncoder ? "PRIMARY" : "BACKUP");
+        telemetry.addData(prefix + "Motor disconnect detected", shooterMotorDisconnected);
     }
 
     private double requestedVelocity() {
