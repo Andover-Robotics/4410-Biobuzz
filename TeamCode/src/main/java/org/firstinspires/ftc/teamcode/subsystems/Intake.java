@@ -55,6 +55,9 @@ public class Intake {
 
     public boolean antijamEnabled = false;
 
+    public BooleanDebouncer intakeBrokenDebouncer = new BooleanDebouncer();
+    public static double intakeBrokenTime = 3000;
+
     public Intake(Telemetry telemetry, MotorEx bottomMotor, MotorEx topMotor,
                   ServoEx gate, ServoEx wxyz, RampSensors rampSensors) {
         this.telemetry = telemetry;
@@ -165,6 +168,12 @@ public class Intake {
 
         if (state == State.INTAKE) {
             boolean bottomIntaking = pollenCount < 4;
+
+            intakeBrokenDebouncer.periodic(bottomIntaking && Math.abs(bottomVelocity) < 50, intakeBrokenTime, 0);
+
+            if (intakeBrokenDebouncer.getState()) {
+                antijamEnabled = false;
+            }
 
             if (antijamEnabled && pausingForJam) {
                 if (jamPauseTimer.milliseconds() < jamReverseTime) {

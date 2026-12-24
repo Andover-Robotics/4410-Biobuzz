@@ -11,8 +11,8 @@ import org.firstinspires.ftc.teamcode.auto.config.Localizer;
 
 @Config
 public class Turret {
-    public static Vector2d leftTarget = new Vector2d(-12, -12);
-    public static Vector2d rightTarget = new Vector2d(12, -13);
+    public static Vector2d leftTarget = new Vector2d(-12, -14);
+    public static Vector2d rightTarget = new Vector2d(12, -11.5);
     private Vector2d aimPoint;
 
     public static double shooterOffsetX = -0.726;
@@ -24,7 +24,7 @@ public class Turret {
     public static double minDistance = 20;
 
     public static double[] angles = new double[] {0, 90};
-    public static double[] servoPositions = new double[] {0.015, 0.3};
+    public static double[] servoPositions = new double[] {0.03, 0.31};
 
     public static boolean manual = false;
     public static double manualPositionDegrees = 0;
@@ -207,6 +207,10 @@ public class Turret {
 
     public void setAdjustable(double adjustableDegrees) {
         this.adjustableDegrees = adjustableDegrees;
+    }
+
+    public void changeAdjustable(double delta) {
+        adjustableDegrees += delta;
     }
 
     public boolean isStill() {
