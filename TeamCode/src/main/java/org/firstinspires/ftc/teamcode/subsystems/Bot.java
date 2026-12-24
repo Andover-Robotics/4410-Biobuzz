@@ -29,7 +29,7 @@ public class Bot {
     public final VoltageSensor voltageSensor;
     public final ShootingGroup pollen;
     public final ShootingGroup nectar;
-    public final Wxyz wxyz;
+    public final WXYZ wxyz;
     public Limelight limelight = null;
 
     public Bot(HardwareMap hardwareMap, Telemetry telemetry) {
@@ -199,7 +199,7 @@ public class Bot {
 
         nectar = new ShootingGroup(nectarIntake, nectarShooter, nectarTurret, nectarRampSensors, localizer);
 
-        wxyz = new Wxyz(new ServoEx(hardwareMap, "wxyz"), 0.75, 0.05);
+        wxyz = new WXYZ(new ServoEx(hardwareMap, "wxyz"), 0.75, 0.05);
     }
 
     public void init() {

@@ -2,13 +2,13 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
-public class Wxyz {
+public class WXYZ {
     private final ServoEx servo;
     private final double upPosition;
     private final double downPosition;
     private boolean up = true;
 
-    public Wxyz(ServoEx servo, double upPosition, double downPosition) {
+    public WXYZ(ServoEx servo, double upPosition, double downPosition) {
         this.servo = servo;
         this.upPosition = upPosition;
         this.downPosition = downPosition;
