@@ -11,76 +11,90 @@ import org.firstinspires.ftc.teamcode.auto.config.Localizer;
 
 @Config
 public class Turret {
-    public static Vector2d leftTarget = new Vector2d(-12, -12);
-    public static Vector2d rightTarget = new Vector2d(12, -13);
+    public final Vector2d leftTarget;
+    public final Vector2d rightTarget;
     private Vector2d aimPoint;
+    
+    private final Vector2d shooterOffset;
 
-    public static double shooterOffsetX = -0.726;
-    public static double shooterOffsetY = 0;
+    public final double lowLimit;
+    public final double highLimit;
+    
+    public final double[] angles;
+    public final double[] servoPositions;
 
-    public static double lowLimitDegrees = -5;
-    public static double highLimitDegrees = 310;
-
-    public static double minDistance = 20;
-
-    public static double[] angles = new double[] {0, 90};
-    public static double[] servoPositions = new double[] {0.03, 0.315};
-
-    public static boolean manual = false;
-    public static double manualPositionDegrees = 0;
-
-    public static boolean velocityCompensation = true;
-
+    private boolean manual = false;
+    private double manualPosition = 0;
+    
     private final Telemetry telemetry;
     private final Localizer localizer;
-    private final ServoEx servo1;
-    private final ServoEx servo2;
+    private final ServoEx servo;
 
     private double distancetoGoalRaw;
     private double distanceToGoal;
     private double distanceToGoalRate;
     private double angleToGoal;
-    private double targetPositionDegrees;
+    private double targetPosition;
+    private double adjustable;
     private boolean outOfRange;
-    private double adjustableDegrees;
 
     public double stillVelocityTolerance = Double.POSITIVE_INFINITY;
     private boolean still = false;
 
-    public Turret(Telemetry telemetry, Localizer localizer, ServoEx servo1, ServoEx servo2) {
+    public Turret(
+            Vector2d leftTarget,
+            Vector2d rightTarget,
+            Vector2d shooterOffset,
+            double lowLimit,
+            double highLimit,
+            Telemetry telemetry, 
+            Localizer localizer, 
+            ServoEx servo,
+            double[] angles,
+            double[] servoPositions
+    ) {
+        this.leftTarget = leftTarget;
+        this.rightTarget = rightTarget;
+        this.shooterOffset = shooterOffset;
+
+        this.lowLimit = lowLimit;
+        this.highLimit = highLimit;
+        
         this.telemetry = telemetry;
         this.localizer = localizer;
-        this.servo1 = servo1;
-        this.servo2 = servo2;
+        
+        this.servo = servo;
+        
+        this.angles = angles;
+        this.servoPositions = servoPositions;
     }
 
     public void periodic(PoseVelocity2d robotVelocity) {
         outOfRange = false;
 
-        double requestedPositionDegrees = calculateTargetPositionDegrees(robotVelocity);
+        double requestedPosition = calculateTargetPositionDegrees(robotVelocity);
 
         if (!manual) {
-            requestedPositionDegrees = targetPositionDegrees + Math.IEEEremainder(
-                    requestedPositionDegrees - targetPositionDegrees, 360.0);
-            targetPositionDegrees = clampToLimits(requestedPositionDegrees);
+            requestedPosition = targetPosition + Math.IEEEremainder(
+                    requestedPosition - targetPosition, 360.0);
+            targetPosition = clampToLimits(requestedPosition);
         } else {
-            targetPositionDegrees = requestedPositionDegrees;
+            targetPosition = requestedPosition;
         }
 
-        double servoPosition = angleToServoPosition(targetPositionDegrees);
+        double servoPosition = angleToServoPosition(targetPosition);
 
         if (manual) {
             outOfRange = false;
         } else {
             outOfRange = outOfRange
-                    || (Math.abs(Math.IEEEremainder(requestedPositionDegrees - targetPositionDegrees, 360.0)) > 1e-6)
+                    || (Math.abs(Math.IEEEremainder(requestedPosition - targetPosition, 360.0)) > 1e-6)
                     || (servoPosition < 0 || servoPosition > 1)
                     || (distancetoGoalRaw < Shooter.minDistance || distancetoGoalRaw > Shooter.maxDistance);
         }
 
-        if (manual || distanceToGoal > minDistance) {
-            servo1.set(servoPosition);
-            servo2.set(servoPosition);
+        if (manual) {
+            servo.set(servoPosition);
         }
     }
 
@@ -98,24 +112,24 @@ public class Turret {
             distanceToGoalRate = 0;
             distanceToGoal = 0;
             angleToGoal = 0;
-            return manualPositionDegrees;
+            return manualPosition;
         }
 
         Pose2d robotPose = localizer.getPose();
-        Vector2d shooterOffset = robotPose.heading.times(new Vector2d(shooterOffsetX, shooterOffsetY));
-        aimPoint = getAimPoint(robotPose.position.x, robotPose.position.y);
-        Vector2d delta = aimPoint.minus(robotPose.position.plus(shooterOffset));
+        Vector2d rotatedShooterOffset = robotPose.heading.times(shooterOffset);
+        aimPoint = getAimPoint(robotPose.position);
+        Vector2d delta = aimPoint.minus(robotPose.position.plus(rotatedShooterOffset));
 
         Vector2d fieldVelocity = robotPose.heading.times(robotVelocity.linearVel);
         Vector2d shooterVelocity = fieldVelocity.plus(
-                new Vector2d(-shooterOffset.y, shooterOffset.x).times(robotVelocity.angVel));
+                new Vector2d(-rotatedShooterOffset.y, rotatedShooterOffset.x).times(robotVelocity.angVel));
 
         double range = delta.norm();
         distanceToGoalRate = range > 1e-9 ? -delta.dot(shooterVelocity) / range: 0;
 
         distancetoGoalRaw = delta.norm();
 
-        if (velocityCompensation && fieldVelocity.norm() > 1e-9) {
+        if (fieldVelocity.norm() > 1e-2) {
             delta = applyVelocityCompensation(fieldVelocity, delta);
         }
 
@@ -124,19 +138,15 @@ public class Turret {
         distanceToGoal = delta.norm();
         angleToGoal = Math.IEEEremainder(Math.atan2(delta.y, delta.x) - robotPose.heading.toDouble(), 2 * Math.PI);
 
-        return Math.IEEEremainder(adjustableDegrees - Math.toDegrees(angleToGoal), 360);
+        return Math.IEEEremainder(adjustable - Math.toDegrees(angleToGoal), 360);
     }
 
-    private Vector2d getAimPoint(double x, double y) {
-        if (Math.abs(x) < 24) {
+    private Vector2d getAimPoint(Vector2d robotPose) {
+        if (Math.abs(robotPose.x) < 24 || Math.abs(robotPose.y) > 36) {
             outOfRange = true;
         }
 
-        if (Math.abs(y) > 36) {
-            outOfRange = true;
-        }
-
-        return x > 0 ? rightTarget : leftTarget;
+        return robotPose.x > 0 ? rightTarget : leftTarget;
     }
 
     private static Vector2d applyVelocityCompensation(
@@ -151,18 +161,18 @@ public class Turret {
         return compensatedDelta;
     }
 
-    private static double clampToLimits(double positionDegrees) {
-        double wrappedPosition = positionDegrees
-                + 360.0 * Math.ceil((lowLimitDegrees - positionDegrees) / 360.0);
+    private double clampToLimits(double position) {
+        double wrappedPosition = position
+                + 360.0 * Math.ceil((lowLimit - position) / 360.0);
 
-        if (wrappedPosition <= highLimitDegrees) {
+        if (wrappedPosition <= highLimit) {
             return wrappedPosition;
         }
 
-        return Math.max(lowLimitDegrees, Math.min(highLimitDegrees, positionDegrees));
+        return Math.max(lowLimit, Math.min(highLimit, position));
     }
 
-    private static double angleToServoPosition(double angleDegrees) {
+    private double angleToServoPosition(double angleDegrees) {
         double angleRange = angles[1] - angles[0];
         if (Math.abs(angleRange) < 1e-9) {
             return servoPositions[0];
@@ -173,16 +183,12 @@ public class Turret {
                 + interpolation * (servoPositions[1] - servoPositions[0]);
     }
 
-    public double getTargetPositionDegrees() {
-        return targetPositionDegrees;
+    public double getTargetPosition() {
+        return targetPosition;
     }
 
     public boolean isOutOfRange() {
         return outOfRange;
-    }
-
-    public double getServoPosition() {
-        return servo1.get();
     }
 
     public double getDistanceToGoal() {
@@ -198,18 +204,30 @@ public class Turret {
     }
 
     public double getAdjustable() {
-        return adjustableDegrees;
+        return adjustable;
     }
 
     public Vector2d getAimPoint() {
         return aimPoint;
     }
 
-    public void setAdjustable(double adjustableDegrees) {
-        this.adjustableDegrees = adjustableDegrees;
+    public void setAdjustable(double adjustable) {
+        this.adjustable = adjustable;
     }
 
     public boolean isStill() {
         return still;
+    }
+    
+    public void enableManual() {
+        manual = true;
+    }
+    
+    public void disableManual() {
+        manual = false;
+    }
+    
+    public void setManualPosition(double manualPosition) {
+        this.manualPosition = manualPosition;
     }
 }
