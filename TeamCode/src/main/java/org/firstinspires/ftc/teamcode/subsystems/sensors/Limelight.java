@@ -156,12 +156,12 @@ public class Limelight {
         }
 
         hiveUpDebouncer.periodic(
-                turret.isStill() && centerSpeed < hiveUpVelocityTolerance,
+                centerSpeed < hiveUpVelocityTolerance,
                 hiveUpDebounceTime, 0
         );
 
         tipDebouncer.periodic(
-                turret.isStill() && (tag == null || (Double.isFinite(centerSpeed) && centerSpeed > tipVelocityTolerance)),
+                (tag == null || (Double.isFinite(centerSpeed) && centerSpeed > tipVelocityTolerance)),
                 tipDebounceTime, 0
         );
 
