@@ -1,19 +1,18 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
-import org.firstinspires.ftc.teamcode.subsystems.DashboardConfig.Tunable;
-
+@Config
 public class WXYZ {
+    public static volatile double upPosition = 0.75;
+    public static volatile double downPosition = 0.05;
+
     private final ServoEx servo;
-    @Tunable private double upPosition;
-    @Tunable private double downPosition;
     private boolean up = true;
 
-    public WXYZ(ServoEx servo, double upPosition, double downPosition) {
+    public WXYZ(ServoEx servo) {
         this.servo = servo;
-        this.upPosition = upPosition;
-        this.downPosition = downPosition;
     }
 
     public void setPosition(double position) {

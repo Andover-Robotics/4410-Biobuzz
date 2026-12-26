@@ -28,8 +28,8 @@ public class Shooter {
     @Tunable private double inToleranceTime;
     @Tunable private double currentSampleInterval;
 
-    public boolean manual = false;
-    public double manualVelocity = 0;
+    @Tunable public boolean manual = false;
+    @Tunable public double manualVelocity = 0;
 
     @Tunable private final double[] shootTimes;
     private final InterpLUT velocityLookupTable;

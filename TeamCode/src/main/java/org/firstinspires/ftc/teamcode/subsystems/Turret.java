@@ -25,8 +25,8 @@ public class Turret {
     @Tunable private final double[] angles;
     @Tunable private final double[] servoPositions;
 
-    private boolean manual = false;
-    private double manualPosition = 0;
+    @Tunable private boolean manual = false;
+    @Tunable private double manualPosition = 0;
     
     private final Telemetry telemetry;
     private final String telemetryPrefix;

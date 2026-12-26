@@ -206,14 +206,13 @@ public class Bot {
         nectar = new ShootingGroup("Nectar", nectarIntake, nectarShooter, nectarTurret,
                 nectarRampSensors, localizer);
 
-        wxyz = new WXYZ(new ServoEx(hardwareMap, "wxyz"), 0.75, 0.05);
+        wxyz = new WXYZ(new ServoEx(hardwareMap, "wxyz"));
     }
 
     public CustomVariable dashboardConfig(DashboardConfig dashboard) {
         CustomVariable config = new CustomVariable();
         config.putVariable(pollen.name, pollen.dashboardConfig(dashboard));
         config.putVariable(nectar.name, nectar.dashboardConfig(dashboard));
-        config.putVariable("WXYZ", dashboard.from(wxyz));
         return config;
     }
 
