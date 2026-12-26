@@ -44,19 +44,19 @@ public class Bot {
                 telemetry,
                 20,
                 50,
-                hardwareMap.get(DigitalChannel.class, "rampBB4"),
-                hardwareMap.get(DigitalChannel.class, "rampBB3"),
-                hardwareMap.get(DigitalChannel.class, "rampBB2"),
-                hardwareMap.get(DigitalChannel.class, "rampBB1"));
+                hardwareMap.get(DigitalChannel.class, "pbb1"),
+                hardwareMap.get(DigitalChannel.class, "pbb2"),
+                hardwareMap.get(DigitalChannel.class, "pbb3"),
+                hardwareMap.get(DigitalChannel.class, "pbb4"));
 
         RampSensors nectarRampSensors = new RampSensors(
                 "Nectar",
                 telemetry,
                 20,
                 50,
-                hardwareMap.get(DigitalChannel.class, "nectarRampBB1"),
-                hardwareMap.get(DigitalChannel.class, "nectarRampBB2"),
-                hardwareMap.get(DigitalChannel.class, "nectarRampBB3"));
+                hardwareMap.get(DigitalChannel.class, "nbb1"),
+                hardwareMap.get(DigitalChannel.class, "nbb2"),
+                hardwareMap.get(DigitalChannel.class, "nbb3"));
 
         MotorEx pollenIntakeMotor = new MotorEx(hardwareMap, "intake1", Motor.GoBILDA.RPM_1150);
         pollenIntakeMotor.setInverted(true);

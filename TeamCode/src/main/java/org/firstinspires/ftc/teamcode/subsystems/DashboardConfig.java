@@ -89,7 +89,6 @@ final class DashboardConfig {
 
     @SuppressWarnings("unchecked")
     private static <T> void restoreValue(ConfigVariable<?> saved, ConfigVariable<T> live) {
-        // The Dashboard type was checked before reaching this leaf.
         live.update((ConfigVariable<T>) saved);
     }
 
