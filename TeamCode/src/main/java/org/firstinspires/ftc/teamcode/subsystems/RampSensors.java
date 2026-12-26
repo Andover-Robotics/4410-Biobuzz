@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.hardware.DigitalChannel;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.util.BooleanDebouncer;
+import org.firstinspires.ftc.teamcode.subsystems.DashboardConfig.Tunable;
 
 import java.util.Optional;
 
@@ -36,18 +37,18 @@ public class RampSensors {
     private final Telemetry telemetry;
     private final String telemetryPrefix;
     private final BreakBeam[] breakBeams;
-    private final double blockedDebounceTime;
-    private final double clearDebounceTime;
+    @Tunable private double blockedDebounceTime;
+    @Tunable private double clearDebounceTime;
 
     public RampSensors(
-            Telemetry telemetry,
             String telemetryPrefix,
+            Telemetry telemetry,
             double blockedDebounceTime,
             double clearDebounceTime,
             DigitalChannel... channels
     ) {
-        this.telemetry = telemetry;
         this.telemetryPrefix = telemetryPrefix;
+        this.telemetry = telemetry;
         this.blockedDebounceTime = blockedDebounceTime;
         this.clearDebounceTime = clearDebounceTime;
         breakBeams = new BreakBeam[channels.length];

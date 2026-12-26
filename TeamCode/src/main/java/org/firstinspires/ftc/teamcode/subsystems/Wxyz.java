@@ -2,10 +2,12 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
+import org.firstinspires.ftc.teamcode.subsystems.DashboardConfig.Tunable;
+
 public class WXYZ {
     private final ServoEx servo;
-    private final double upPosition;
-    private final double downPosition;
+    @Tunable private double upPosition;
+    @Tunable private double downPosition;
     private boolean up = true;
 
     public WXYZ(ServoEx servo, double upPosition, double downPosition) {

@@ -8,6 +8,7 @@ import com.seattlesolvers.solverslib.util.InterpLUT;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.auto.config.Localizer;
+import org.firstinspires.ftc.teamcode.subsystems.DashboardConfig.Tunable;
 
 public class Turret {
     private final Vector2d leftTarget;
@@ -16,13 +17,13 @@ public class Turret {
     
     private final Vector2d shooterOffset;
 
-    private final double lowLimit;
-    private final double highLimit;
-    private final double minDistance;
-    private final double maxDistance;
+    @Tunable private double lowLimit;
+    @Tunable private double highLimit;
+    @Tunable private double minDistance;
+    @Tunable private double maxDistance;
     
-    private final double[] angles;
-    private final double[] servoPositions;
+    @Tunable private final double[] angles;
+    @Tunable private final double[] servoPositions;
 
     private boolean manual = false;
     private double manualPosition = 0;
@@ -41,6 +42,8 @@ public class Turret {
     private boolean outOfRange;
 
     public Turret(
+            String telemetryPrefix,
+            Telemetry telemetry,
             Vector2d leftTarget,
             Vector2d rightTarget,
             Vector2d shooterOffset,
@@ -48,8 +51,6 @@ public class Turret {
             double highLimit,
             double minDistance,
             double maxDistance,
-            Telemetry telemetry,
-            String telemetryPrefix,
             Localizer localizer, 
             ServoEx servo1,
             ServoEx servo2,
@@ -57,6 +58,8 @@ public class Turret {
             double[] servoPositions,
             InterpLUT flightTimeLookupTable
     ) {
+        this.telemetryPrefix = telemetryPrefix;
+        this.telemetry = telemetry;
         this.leftTarget = leftTarget;
         this.rightTarget = rightTarget;
         this.shooterOffset = shooterOffset;
@@ -66,8 +69,6 @@ public class Turret {
         this.minDistance = minDistance;
         this.maxDistance = maxDistance;
         
-        this.telemetry = telemetry;
-        this.telemetryPrefix = telemetryPrefix;
         this.localizer = localizer;
         
         this.servo1 = servo1;

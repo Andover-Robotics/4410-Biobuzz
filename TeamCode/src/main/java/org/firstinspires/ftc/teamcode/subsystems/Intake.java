@@ -7,25 +7,26 @@ import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.util.BooleanDebouncer;
+import org.firstinspires.ftc.teamcode.subsystems.DashboardConfig.Tunable;
 
 public class Intake {
     private static final int totalBotCapacity = 4;
 
-    private final double inPower;
-    private final double reducedPower;
-    private final double outPower;
-    private final double storePower;
-    private final int fullThreshold;
+    @Tunable private double inPower;
+    @Tunable private double reducedPower;
+    @Tunable private double outPower;
+    @Tunable private double storePower;
+    @Tunable private int fullThreshold;
 
-    private final double gateOpenPosition;
-    private final double gateClosedPosition;
+    @Tunable private double gateOpenPosition;
+    @Tunable private double gateClosedPosition;
 
-    private final double jamVelocity;
-    private final double jamTime;
-    private final double jamReversePower;
-    private final double jamReverseTime;
-    private final double stallVelocity;
-    private final double stallTime;
+    @Tunable private double jamVelocity;
+    @Tunable private double jamTime;
+    @Tunable private double jamReversePower;
+    @Tunable private double jamReverseTime;
+    @Tunable private double stallVelocity;
+    @Tunable private double stallTime;
 
     private final Telemetry telemetry;
     private final String telemetryPrefix;
@@ -52,8 +53,8 @@ public class Intake {
 
     public boolean antijamEnabled = false;
 
-    public Intake(Telemetry telemetry,
-                  String telemetryPrefix,
+    public Intake(String telemetryPrefix,
+                  Telemetry telemetry,
                   MotorEx motor,
                   ServoEx gate,
                   RampSensors primaryRampSensors,
@@ -71,8 +72,8 @@ public class Intake {
                   double jamReverseTime,
                   double stallVelocity,
                   double stallTime) {
-        this.telemetry = telemetry;
         this.telemetryPrefix = telemetryPrefix;
+        this.telemetry = telemetry;
         this.motor = motor;
         this.gate = gate;
         this.primaryRampSensors = primaryRampSensors;

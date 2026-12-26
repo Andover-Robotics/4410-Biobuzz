@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.dashboard.config.variable.CustomVariable;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.Vector2d;
@@ -19,7 +19,6 @@ import org.firstinspires.ftc.teamcode.auto.config.MecanumDrive;
 import org.firstinspires.ftc.teamcode.auto.config.PinpointLocalizer;
 import org.firstinspires.ftc.teamcode.subsystems.sensors.Limelight;
 
-@Config
 public class Bot {
     public final HardwareMap hardwareMap;
 
@@ -41,8 +40,8 @@ public class Bot {
         voltageSensor = hardwareMap.voltageSensor.iterator().next();
 
         RampSensors pollenRampSensors = new RampSensors(
-                telemetry,
                 "Pollen",
+                telemetry,
                 20,
                 50,
                 hardwareMap.get(DigitalChannel.class, "rampBB4"),
@@ -51,8 +50,8 @@ public class Bot {
                 hardwareMap.get(DigitalChannel.class, "rampBB1"));
 
         RampSensors nectarRampSensors = new RampSensors(
-                telemetry,
                 "Nectar",
+                telemetry,
                 20,
                 50,
                 hardwareMap.get(DigitalChannel.class, "nectarRampBB1"),
@@ -62,8 +61,8 @@ public class Bot {
         MotorEx pollenIntakeMotor = new MotorEx(hardwareMap, "intake1", Motor.GoBILDA.RPM_1150);
         pollenIntakeMotor.setInverted(true);
         Intake pollenIntake = new Intake(
-                telemetry,
                 "Pollen",
+                telemetry,
                 pollenIntakeMotor,
                 new ServoEx(hardwareMap, "gate"),
                 pollenRampSensors,
@@ -83,6 +82,8 @@ public class Bot {
                 3000);
 
         Turret pollenTurret = new Turret(
+                "Pollen",
+                telemetry,
                 new Vector2d(-12, -14),
                 new Vector2d(12, -11.5),
                 new Vector2d(-0.726, 0),
@@ -90,8 +91,6 @@ public class Bot {
                 310,
                 37,
                 58,
-                telemetry,
-                "Pollen",
                 localizer,
                 new ServoEx(hardwareMap, "turret1"),
                 new ServoEx(hardwareMap, "pollenTurret2"),
@@ -103,8 +102,8 @@ public class Bot {
                         .createLUT());
 
         Shooter pollenShooter = new Shooter(
+                "Pollen",
                 telemetry,
-                "Nectar",
                 new MotorEx(hardwareMap, "shooter1", Motor.GoBILDA.BARE),
                 new MotorEx(hardwareMap, "shooter2", Motor.GoBILDA.BARE),
                 voltageSensor,
@@ -130,13 +129,14 @@ public class Bot {
                         .add(58, 3170)
                         .createLUT());
 
-        pollen = new ShootingGroup(pollenIntake, pollenShooter, pollenTurret, pollenRampSensors, localizer);
+        pollen = new ShootingGroup("Pollen", pollenIntake, pollenShooter, pollenTurret,
+                pollenRampSensors, localizer);
 
         MotorEx nectarIntakeMotor = new MotorEx(hardwareMap, "intake2", Motor.GoBILDA.RPM_1150);
         nectarIntakeMotor.setInverted(false);
         Intake nectarIntake = new Intake(
-                telemetry,
                 "Nectar",
+                telemetry,
                 nectarIntakeMotor,
                 new ServoEx(hardwareMap, "nectarGate"),
                 nectarRampSensors,
@@ -156,6 +156,8 @@ public class Bot {
                 3000);
 
         Turret nectarTurret = new Turret(
+                "Nectar",
+                telemetry,
                 new Vector2d(-12, -12),
                 new Vector2d(12, -13),
                 new Vector2d(-0.726, 0),
@@ -163,8 +165,6 @@ public class Bot {
                 310,
                 37,
                 58,
-                telemetry,
-                "Nectar",
                 localizer,
                 new ServoEx(hardwareMap, "turret2"),
                 new ServoEx(hardwareMap, "nectarTurret2"),
@@ -176,8 +176,8 @@ public class Bot {
                         .createLUT());
 
         Shooter nectarShooter = new Shooter(
-                telemetry,
                 "Nectar",
+                telemetry,
                 new MotorEx(hardwareMap, "nectarShooter1", Motor.GoBILDA.BARE),
                 new MotorEx(hardwareMap, "nectarShooter2", Motor.GoBILDA.BARE),
                 voltageSensor,
@@ -203,9 +203,18 @@ public class Bot {
                         .add(58, 3170)
                         .createLUT());
 
-        nectar = new ShootingGroup(nectarIntake, nectarShooter, nectarTurret, nectarRampSensors, localizer);
+        nectar = new ShootingGroup("Nectar", nectarIntake, nectarShooter, nectarTurret,
+                nectarRampSensors, localizer);
 
         wxyz = new WXYZ(new ServoEx(hardwareMap, "wxyz"), 0.75, 0.05);
+    }
+
+    public CustomVariable dashboardConfig(DashboardConfig dashboard) {
+        CustomVariable config = new CustomVariable();
+        config.putVariable(pollen.name, pollen.dashboardConfig(dashboard));
+        config.putVariable(nectar.name, nectar.dashboardConfig(dashboard));
+        config.putVariable("WXYZ", dashboard.from(wxyz));
+        return config;
     }
 
     public void init() {

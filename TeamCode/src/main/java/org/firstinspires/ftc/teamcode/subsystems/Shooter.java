@@ -15,22 +15,23 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.util.BooleanDebouncer;
 import org.firstinspires.ftc.teamcode.util.CustomActions;
+import org.firstinspires.ftc.teamcode.subsystems.DashboardConfig.Tunable;
 
 public class Shooter {
-    private final double kP;
-    private final double kI;
-    private final double kD;
-    private final double kF;
-    private final double windupRange;
+    @Tunable private double kP;
+    @Tunable private double kI;
+    @Tunable private double kD;
+    @Tunable private double kF;
+    @Tunable private double windupRange;
 
-    private final double velocityTolerance;
-    private final double inToleranceTime;
-    private final double currentSampleInterval;
+    @Tunable private double velocityTolerance;
+    @Tunable private double inToleranceTime;
+    @Tunable private double currentSampleInterval;
 
     public boolean manual = false;
     public double manualVelocity = 0;
 
-    private final double[] shootTimes;
+    @Tunable private final double[] shootTimes;
     private final InterpLUT velocityLookupTable;
 
     private final Telemetry telemetry;
@@ -54,8 +55,8 @@ public class Shooter {
     private boolean shooting;
 
     public Shooter(
-        Telemetry telemetry,
         String telemetryPrefix,
+        Telemetry telemetry,
         MotorEx motor1,
         MotorEx motor2,
         VoltageSensor voltageSensor,
@@ -72,8 +73,8 @@ public class Shooter {
         double[] shootTimes,
         InterpLUT velocityLookupTable
     ) {
-        this.telemetry = telemetry;
         this.telemetryPrefix = telemetryPrefix;
+        this.telemetry = telemetry;
         this.motor1 = motor1;
         this.motor2 = motor2;
         this.voltageSensor = voltageSensor;
@@ -95,7 +96,6 @@ public class Shooter {
         this.motor2.setInverted(true);
 
         controller = new PIDFController(this.kP, this.kI, this.kD, this.kF);
-        controller.integrationControl.setIntegrationBounds(-this.windupRange, this.windupRange);
     }
 
     public void periodic() {
@@ -108,6 +108,8 @@ public class Shooter {
             return;
         }
 
+        controller.setPIDF(kP, kI, kD, kF);
+        controller.integrationControl.setIntegrationBounds(-windupRange, windupRange);
         double outputVoltage = controller.calculate(realVelocity, targetVelocity);
 
         setPower(outputVoltage / voltageSensor.getVoltage());
