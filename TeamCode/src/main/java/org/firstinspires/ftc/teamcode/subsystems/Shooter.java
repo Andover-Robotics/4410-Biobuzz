@@ -42,7 +42,7 @@ public class Shooter {
     private final Intake intake;
     private final Turret turret;
     private final BooleanDebouncer toleranceDebouncer = new BooleanDebouncer();
-    private final ElapsedTime currentSampleTimer = new ElapsedTime();
+    private final ElapsedTime disconnectTimer = new ElapsedTime();
 
     private boolean enabled;
     private boolean usingPrimaryEncoder = true;
@@ -140,8 +140,8 @@ public class Shooter {
             return;
         }
 
-        if (currentSampleTimer.milliseconds() >= currentSampleInterval) {
-            currentSampleTimer.reset();
+        if (disconnectTimer.milliseconds() >= currentSampleInterval) {
+            disconnectTimer.reset();
             if (motor1.getCurrent(CurrentUnit.AMPS) < 1e-3) {
                 shooterMotorDisconnected = true;
             } else if (motor2.getCurrent(CurrentUnit.AMPS) < 1e-3) {
@@ -170,7 +170,7 @@ public class Shooter {
 
     public void enable() {
         if (!enabled) {
-            currentSampleTimer.reset();
+            disconnectTimer.reset();
         }
 
         enabled = true;

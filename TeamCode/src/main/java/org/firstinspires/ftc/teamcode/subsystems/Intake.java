@@ -9,6 +9,8 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.util.BooleanDebouncer;
 
 public class Intake {
+    private static final int totalBotCapacity = 4;
+
     private final double inPower;
     private final double reducedPower;
     private final double outPower;
@@ -29,9 +31,10 @@ public class Intake {
     private final String telemetryPrefix;
     private final MotorEx motor;
     private final ServoEx gate;
-    private final RampSensors rampSensors;
+    private final RampSensors primaryRampSensors;
+    private final RampSensors secondaryRampSensors;
     private final BooleanDebouncer jamDebouncer = new BooleanDebouncer();
-    private final BooleanDebouncer stallDebouncer = new BooleanDebouncer();
+    private final BooleanDebouncer disconnectedDebouncer = new BooleanDebouncer();
     private final ElapsedTime jamPauseTimer = new ElapsedTime();
 
     public enum State {
@@ -53,7 +56,8 @@ public class Intake {
                   String telemetryPrefix,
                   MotorEx motor,
                   ServoEx gate,
-                  RampSensors rampSensors,
+                  RampSensors primaryRampSensors,
+                  RampSensors secondaryRampSensors,
                   double inPower,
                   double reducedPower,
                   double outPower,
@@ -71,7 +75,8 @@ public class Intake {
         this.telemetryPrefix = telemetryPrefix;
         this.motor = motor;
         this.gate = gate;
-        this.rampSensors = rampSensors;
+        this.primaryRampSensors = primaryRampSensors;
+        this.secondaryRampSensors = secondaryRampSensors;
         this.inPower = inPower;
         this.reducedPower = reducedPower;
         this.outPower = outPower;
@@ -154,11 +159,15 @@ public class Intake {
 
     public void periodic() {
         velocity = Math.abs(motor.getVelocity()) / motor.getCPR() * 60;
-        boolean rampFull = rampSensors.getPollenCount() >= fullThreshold;
-        boolean collecting = state == State.INTAKE && !rampFull;
 
-        stallDebouncer.periodic(collecting && velocity < stallVelocity, stallTime, 0);
-        if (stallDebouncer.getState()) {
+        int totalRampCount = primaryRampSensors.getCount() + secondaryRampSensors.getCount();
+
+        boolean atCapacity = totalRampCount >= totalBotCapacity;
+        boolean rampFull = primaryRampSensors.getCount() >= fullThreshold;
+        boolean collecting = state == State.INTAKE && !atCapacity && !rampFull;
+
+        disconnectedDebouncer.periodic(collecting && velocity < stallVelocity, stallTime, 0);
+        if (disconnectedDebouncer.getState()) {
             disableAntijam();
         }
 
@@ -192,7 +201,7 @@ public class Intake {
                 setPower(inPower);
                 break;
             case INTAKE:
-                setPower(rampFull ? reducedPower : inPower);
+                setPower(atCapacity || rampFull ? reducedPower : inPower);
                 break;
             case OUTTAKE:
                 setPower(outPower);

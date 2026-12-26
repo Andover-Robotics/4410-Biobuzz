@@ -62,11 +62,11 @@ public class RampSensors {
         }
     }
 
-    public boolean hasPollen(int position) {
+    public boolean hasBall(int position) {
         return breakBeams[position].hasPollen();
     }
 
-    public int getPollenCount() {
+    public int getCount() {
         int count = 0;
         for (BreakBeam breakBeam : breakBeams) {
             if (breakBeam.hasPollen()) {
@@ -83,11 +83,11 @@ public class RampSensors {
 
     public void updateTelemetry() {
         if (!telemetryPrefix.isEmpty()) {
-            telemetry.addData(telemetryPrefix + "/Ramp count", getPollenCount());
+            telemetry.addData(telemetryPrefix + "/Ramp count", getCount());
         }
         String prefix = telemetryPrefix.isEmpty() ? "Ramp/Pollen position " : telemetryPrefix + "/Ramp sensor ";
         for (int i = 0; i < breakBeams.length; i++) {
-            telemetry.addData(prefix + i, hasPollen(i));
+            telemetry.addData(prefix + i, hasBall(i));
         }
     }
 }

@@ -50,6 +50,15 @@ public class Bot {
                 hardwareMap.get(DigitalChannel.class, "rampBB2"),
                 hardwareMap.get(DigitalChannel.class, "rampBB1"));
 
+        RampSensors nectarRampSensors = new RampSensors(
+                telemetry,
+                "Nectar",
+                20,
+                50,
+                hardwareMap.get(DigitalChannel.class, "nectarRampBB1"),
+                hardwareMap.get(DigitalChannel.class, "nectarRampBB2"),
+                hardwareMap.get(DigitalChannel.class, "nectarRampBB3"));
+
         MotorEx pollenIntakeMotor = new MotorEx(hardwareMap, "intake1", Motor.GoBILDA.RPM_1150);
         pollenIntakeMotor.setInverted(true);
         Intake pollenIntake = new Intake(
@@ -58,6 +67,7 @@ public class Bot {
                 pollenIntakeMotor,
                 new ServoEx(hardwareMap, "gate"),
                 pollenRampSensors,
+                nectarRampSensors,
                 1,
                 0.5,
                 -0.5,
@@ -122,15 +132,6 @@ public class Bot {
 
         pollen = new ShootingGroup(pollenIntake, pollenShooter, pollenTurret, pollenRampSensors, localizer);
 
-        RampSensors nectarRampSensors = new RampSensors(
-                telemetry,
-                "Nectar",
-                20,
-                50,
-                hardwareMap.get(DigitalChannel.class, "nectarRampBB1"),
-                hardwareMap.get(DigitalChannel.class, "nectarRampBB2"),
-                hardwareMap.get(DigitalChannel.class, "nectarRampBB3"));
-
         MotorEx nectarIntakeMotor = new MotorEx(hardwareMap, "intake2", Motor.GoBILDA.RPM_1150);
         nectarIntakeMotor.setInverted(false);
         Intake nectarIntake = new Intake(
@@ -139,6 +140,7 @@ public class Bot {
                 nectarIntakeMotor,
                 new ServoEx(hardwareMap, "nectarGate"),
                 nectarRampSensors,
+                pollenRampSensors,
                 1,
                 0.5,
                 -0.5,
@@ -218,6 +220,9 @@ public class Bot {
 
     public void periodic() {
         drive.updatePoseEstimate();
+
+        pollen.rampSensors.periodic();
+        nectar.rampSensors.periodic();
 
         pollen.periodic();
         nectar.periodic();

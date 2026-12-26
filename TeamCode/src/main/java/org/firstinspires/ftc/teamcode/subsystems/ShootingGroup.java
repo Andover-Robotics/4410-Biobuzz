@@ -20,7 +20,6 @@ public class ShootingGroup {
 
     public void periodic() {
         turret.periodic(localizer.getVelocity());
-        rampSensors.periodic();
         intake.periodic();
         shooter.periodic();
     }
