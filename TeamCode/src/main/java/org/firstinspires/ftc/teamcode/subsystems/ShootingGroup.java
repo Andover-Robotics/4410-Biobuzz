@@ -27,7 +27,6 @@ public class ShootingGroup {
         config.putVariable("Intake", dashboard.from(intake));
         config.putVariable("Shooter", dashboard.from(shooter));
         config.putVariable("Turret", dashboard.from(turret));
-        config.putVariable("RampSensors", dashboard.from(ramp));
         return config;
     }
 

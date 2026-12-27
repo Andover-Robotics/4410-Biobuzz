@@ -1,14 +1,18 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.util.BooleanDebouncer;
-import org.firstinspires.ftc.teamcode.subsystems.DashboardConfig.Tunable;
 
 import java.util.Optional;
 
+@Config
 public class Ramp {
+    public static volatile double blockedDebounceTime = 20;
+    public static volatile double clearDebounceTime = 50;
+
     public static class BreakBeam {
         private final DigitalChannel channel;
         private final BooleanDebouncer debouncer = new BooleanDebouncer();
@@ -20,7 +24,7 @@ public class Ramp {
             channel.setMode(DigitalChannel.Mode.INPUT);
         }
 
-        private void periodic(double blockedDebounceTime, double clearDebounceTime) {
+        private void periodic() {
             overriddenState = Optional.empty();
             debouncer.periodic(!channel.getState(), blockedDebounceTime, clearDebounceTime);
         }
@@ -37,20 +41,14 @@ public class Ramp {
     private final Telemetry telemetry;
     private final String telemetryPrefix;
     private final BreakBeam[] breakBeams;
-    @Tunable private double blockedDebounceTime;
-    @Tunable private double clearDebounceTime;
 
     public Ramp(
             String telemetryPrefix,
             Telemetry telemetry,
-            double blockedDebounceTime,
-            double clearDebounceTime,
             DigitalChannel... channels
     ) {
         this.telemetryPrefix = telemetryPrefix;
         this.telemetry = telemetry;
-        this.blockedDebounceTime = blockedDebounceTime;
-        this.clearDebounceTime = clearDebounceTime;
         breakBeams = new BreakBeam[channels.length];
         for (int i = 0; i < channels.length; i++) {
             breakBeams[i] = new BreakBeam(channels[i]);
@@ -59,7 +57,7 @@ public class Ramp {
 
     public void periodic() {
         for (BreakBeam breakBeam : breakBeams) {
-            breakBeam.periodic(blockedDebounceTime, clearDebounceTime);
+            breakBeam.periodic();
         }
     }
 

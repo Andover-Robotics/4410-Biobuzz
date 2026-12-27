@@ -39,8 +39,6 @@ public class Bot {
         Ramp pollenRamp = new Ramp(
                 "Pollen",
                 telemetry,
-                20,
-                50,
                 hardwareMap.get(DigitalChannel.class, "pbb1"),
                 hardwareMap.get(DigitalChannel.class, "pbb2"),
                 hardwareMap.get(DigitalChannel.class, "pbb3"),
@@ -49,8 +47,6 @@ public class Bot {
         Ramp nectarRamp = new Ramp(
                 "Nectar",
                 telemetry,
-                20,
-                50,
                 hardwareMap.get(DigitalChannel.class, "nbb1"),
                 hardwareMap.get(DigitalChannel.class, "nbb2"),
                 hardwareMap.get(DigitalChannel.class, "nbb3"));
