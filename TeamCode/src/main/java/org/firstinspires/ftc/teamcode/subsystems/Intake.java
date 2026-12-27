@@ -13,7 +13,7 @@ public class Intake {
     private static final int totalBotCapacity = 4;
 
     @Tunable private double inPower;
-    @Tunable private double reducedPower;
+    @Tunable private double reducedInPower;
     @Tunable private double outPower;
     @Tunable private double storePower;
     @Tunable private int fullThreshold;
@@ -60,7 +60,7 @@ public class Intake {
                   Ramp primaryRamp,
                   Ramp secondaryRamp,
                   double inPower,
-                  double reducedPower,
+                  double reducedInPower,
                   double outPower,
                   double storePower,
                   int fullThreshold,
@@ -79,7 +79,7 @@ public class Intake {
         this.primaryRamp = primaryRamp;
         this.secondaryRamp = secondaryRamp;
         this.inPower = inPower;
-        this.reducedPower = reducedPower;
+        this.reducedInPower = reducedInPower;
         this.outPower = outPower;
         this.storePower = storePower;
         this.fullThreshold = fullThreshold;
@@ -202,7 +202,7 @@ public class Intake {
                 setPower(inPower);
                 break;
             case INTAKE:
-                setPower(atCapacity || rampFull ? reducedPower : inPower);
+                setPower(atCapacity || rampFull ? reducedInPower : inPower);
                 break;
             case OUTTAKE:
                 setPower(outPower);
