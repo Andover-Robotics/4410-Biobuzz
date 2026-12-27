@@ -14,20 +14,28 @@ public class Turret {
     private final Vector2d leftTarget;
     private final Vector2d rightTarget;
     private Vector2d aimPoint;
-    
+
     private final Vector2d shooterOffset;
 
-    @Tunable private double lowLimit;
-    @Tunable private double highLimit;
-    @Tunable private double minDistance;
-    @Tunable private double maxDistance;
-    
-    @Tunable private final double[] angles;
-    @Tunable private final double[] servoPositions;
+    @Tunable
+    private double lowLimit;
+    @Tunable
+    private double highLimit;
+    @Tunable
+    private double minDistance;
+    @Tunable
+    private double maxDistance;
 
-    @Tunable private boolean manual = false;
-    @Tunable private double manualPosition = 0;
-    
+    @Tunable
+    private final double[] angles;
+    @Tunable
+    private final double[] servoPositions;
+
+    @Tunable
+    private boolean manual = false;
+    @Tunable
+    private double manualPosition = 0;
+
     private final Telemetry telemetry;
     private final String telemetryPrefix;
     private final Localizer localizer;
@@ -51,7 +59,7 @@ public class Turret {
             double highLimit,
             double minDistance,
             double maxDistance,
-            Localizer localizer, 
+            Localizer localizer,
             ServoEx servo1,
             ServoEx servo2,
             double[] angles,
@@ -68,12 +76,12 @@ public class Turret {
         this.highLimit = highLimit;
         this.minDistance = minDistance;
         this.maxDistance = maxDistance;
-        
+
         this.localizer = localizer;
-        
+
         this.servo1 = servo1;
         this.servo2 = servo2;
-        
+
         this.angles = angles;
         this.servoPositions = servoPositions;
         this.flightTimeLookupTable = flightTimeLookupTable;
@@ -221,15 +229,15 @@ public class Turret {
     public void changeAdjustable(double delta) {
         adjustable += delta;
     }
-    
+
     public void enableManual() {
         manual = true;
     }
-    
+
     public void disableManual() {
         manual = false;
     }
-    
+
     public void setManualPosition(double manualPosition) {
         this.manualPosition = manualPosition;
     }

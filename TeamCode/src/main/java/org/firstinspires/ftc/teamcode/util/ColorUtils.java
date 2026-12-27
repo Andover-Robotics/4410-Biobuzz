@@ -1,7 +1,8 @@
 package org.firstinspires.ftc.teamcode.util;
 
 public final class ColorUtils {
-    private ColorUtils() {}
+    private ColorUtils() {
+    }
 
     public enum Color {
         // https://www.gobilda.com/rgb-indicator-light-pwm-controlled/

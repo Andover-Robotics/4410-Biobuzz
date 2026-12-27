@@ -4,34 +4,45 @@ import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.InstantAction;
 import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.SleepAction;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.util.InterpLUT;
-import com.qualcomm.robotcore.hardware.VoltageSensor;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+import org.firstinspires.ftc.teamcode.subsystems.DashboardConfig.Tunable;
 import org.firstinspires.ftc.teamcode.util.BooleanDebouncer;
 import org.firstinspires.ftc.teamcode.util.CustomActions;
-import org.firstinspires.ftc.teamcode.subsystems.DashboardConfig.Tunable;
 
 public class Shooter {
-    @Tunable private double kP;
-    @Tunable private double kI;
-    @Tunable private double kD;
-    @Tunable private double kF;
-    @Tunable private double windupRange;
+    @Tunable
+    private double kP;
+    @Tunable
+    private double kI;
+    @Tunable
+    private double kD;
+    @Tunable
+    private double kF;
+    @Tunable
+    private double windupRange;
 
-    @Tunable private double velocityTolerance;
-    @Tunable private double inToleranceTime;
-    @Tunable private double currentSampleInterval;
+    @Tunable
+    private double velocityTolerance;
+    @Tunable
+    private double inToleranceTime;
+    @Tunable
+    private double currentSampleInterval;
 
-    @Tunable public boolean manual = false;
-    @Tunable public double manualVelocity = 0;
+    @Tunable
+    public boolean manual = false;
+    @Tunable
+    public double manualVelocity = 0;
 
-    @Tunable private final double[] shootTimes;
+    @Tunable
+    private final double[] shootTimes;
     private final InterpLUT velocityLookupTable;
 
     private final Telemetry telemetry;
@@ -55,23 +66,23 @@ public class Shooter {
     private boolean shooting;
 
     public Shooter(
-        String telemetryPrefix,
-        Telemetry telemetry,
-        MotorEx motor1,
-        MotorEx motor2,
-        VoltageSensor voltageSensor,
-        Intake intake,
-        Turret turret,
-        double kP,
-        double kI,
-        double kD,
-        double kF,
-        double windupRange,
-        double velocityTolerance,
-        double inToleranceTime,
-        double currentSampleInterval,
-        double[] shootTimes,
-        InterpLUT velocityLookupTable
+            String telemetryPrefix,
+            Telemetry telemetry,
+            MotorEx motor1,
+            MotorEx motor2,
+            VoltageSensor voltageSensor,
+            Intake intake,
+            Turret turret,
+            double kP,
+            double kI,
+            double kD,
+            double kF,
+            double windupRange,
+            double velocityTolerance,
+            double inToleranceTime,
+            double currentSampleInterval,
+            double[] shootTimes,
+            InterpLUT velocityLookupTable
     ) {
         this.telemetryPrefix = telemetryPrefix;
         this.telemetry = telemetry;

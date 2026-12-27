@@ -36,7 +36,8 @@ public class BotOpMode extends OpMode {
         double cornerX = 141.5 / 2 - (13.780 / 2 + 2.559);
         Pose2d corner = new Pose2d(side == BaseTeleOp.Side.RIGHT ? cornerX : -cornerX, 13.710 / 2 - 141.5 / 2,
                 side == BaseTeleOp.Side.RIGHT ? 0 : Math.PI);
-        bot.drive.localizer.setPose(heading ? corner : new Pose2d(corner.position, bot.drive.localizer.getPose().heading));
+        bot.drive.localizer.setPose(
+                heading ? corner : new Pose2d(corner.position, bot.drive.localizer.getPose().heading));
         bot.drive.localizer.update();
     }
 
@@ -77,7 +78,7 @@ public class BotOpMode extends OpMode {
         TelemetryPacket packet = actions.isEmpty() ? null : new TelemetryPacket();
         bot.periodic();
         if (packet == null) return;
-        for (Iterator<Action> iterator = actions.iterator(); iterator.hasNext();) {
+        for (Iterator<Action> iterator = actions.iterator(); iterator.hasNext(); ) {
             if (!iterator.next().run(packet)) iterator.remove();
         }
         FtcDashboard.getInstance().sendTelemetryPacket(packet);

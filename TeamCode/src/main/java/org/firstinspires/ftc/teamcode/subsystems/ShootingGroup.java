@@ -13,7 +13,7 @@ public class ShootingGroup {
     private final PinpointLocalizer localizer;
 
     public ShootingGroup(String name, Intake intake, Shooter shooter, Turret turret, Ramp ramp,
-                         PinpointLocalizer localizer) {
+            PinpointLocalizer localizer) {
         this.name = name;
         this.intake = intake;
         this.shooter = shooter;

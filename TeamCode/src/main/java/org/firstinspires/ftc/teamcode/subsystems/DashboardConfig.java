@@ -20,11 +20,13 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 final class DashboardConfig {
     @Retention(RetentionPolicy.RUNTIME)
     @Target(ElementType.FIELD)
-    public @interface Tunable {}
+    public @interface Tunable {
+    }
 
     private final Queue<Runnable> pendingEdits = new ConcurrentLinkedQueue<>();
 
-    public DashboardConfig() {}
+    public DashboardConfig() {
+    }
 
     public CustomVariable from(Object subsystem) {
         CustomVariable config = new CustomVariable();

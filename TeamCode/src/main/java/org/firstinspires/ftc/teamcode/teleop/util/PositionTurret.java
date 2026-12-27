@@ -22,11 +22,11 @@ public class PositionTurret extends OpMode {
     public void init() {
         gamepad1 = new GamepadEx(super.gamepad1);
 
-        pollenServos = new ServoEx[] {
+        pollenServos = new ServoEx[]{
                 new ServoEx(hardwareMap, "pollenTurret1"),
                 new ServoEx(hardwareMap, "pollenTurret2")
         };
-        nectarServos = new ServoEx[] {
+        nectarServos = new ServoEx[]{
                 new ServoEx(hardwareMap, "nectarTurret1"),
                 new ServoEx(hardwareMap, "nectarTurret2")
         };

@@ -4,7 +4,6 @@ import com.acmerobotics.dashboard.config.variable.CustomVariable;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.Vector2d;
-
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
@@ -87,8 +86,8 @@ public class Bot {
                 localizer,
                 new ServoEx(hardwareMap, "turret1"),
                 new ServoEx(hardwareMap, "pollenTurret2"),
-                new double[] {0, 90},
-                new double[] {0.03, 0.31},
+                new double[]{0, 90},
+                new double[]{0.03, 0.31},
                 new InterpLUT()
                         .add(37, 0.75)
                         .add(58, 0.75)
@@ -110,7 +109,7 @@ public class Bot {
                 100,
                 250,
                 250,
-                new double[] {60, 120, 200, 400},
+                new double[]{60, 120, 200, 400},
                 new InterpLUT()
                         .add(37, 3050)
                         .add(40, 3070)
@@ -161,8 +160,8 @@ public class Bot {
                 localizer,
                 new ServoEx(hardwareMap, "turret2"),
                 new ServoEx(hardwareMap, "nectarTurret2"),
-                new double[] {0, 90},
-                new double[] {0.03, 0.315},
+                new double[]{0, 90},
+                new double[]{0.03, 0.315},
                 new InterpLUT()
                         .add(37, 0.75)
                         .add(58, 0.75)
@@ -184,7 +183,7 @@ public class Bot {
                 100,
                 250,
                 250,
-                new double[] {60, 120, 200, 400},
+                new double[]{60, 120, 200, 400},
                 new InterpLUT()
                         .add(37, 3050)
                         .add(40, 3070)

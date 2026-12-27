@@ -6,27 +6,40 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.util.BooleanDebouncer;
 import org.firstinspires.ftc.teamcode.subsystems.DashboardConfig.Tunable;
+import org.firstinspires.ftc.teamcode.util.BooleanDebouncer;
 
 public class Intake {
     private static final int totalBotCapacity = 4;
 
-    @Tunable private double inPower;
-    @Tunable private double reducedInPower;
-    @Tunable private double outPower;
-    @Tunable private double storePower;
-    @Tunable private int fullThreshold;
+    @Tunable
+    private double inPower;
+    @Tunable
+    private double reducedInPower;
+    @Tunable
+    private double outPower;
+    @Tunable
+    private double storePower;
+    @Tunable
+    private int fullThreshold;
 
-    @Tunable private double gateOpenPosition;
-    @Tunable private double gateClosedPosition;
+    @Tunable
+    private double gateOpenPosition;
+    @Tunable
+    private double gateClosedPosition;
 
-    @Tunable private double jamVelocity;
-    @Tunable private double jamTime;
-    @Tunable private double jamReversePower;
-    @Tunable private double jamReverseTime;
-    @Tunable private double stallVelocity;
-    @Tunable private double stallTime;
+    @Tunable
+    private double jamVelocity;
+    @Tunable
+    private double jamTime;
+    @Tunable
+    private double jamReversePower;
+    @Tunable
+    private double jamReverseTime;
+    @Tunable
+    private double stallVelocity;
+    @Tunable
+    private double stallTime;
 
     private final Telemetry telemetry;
     private final String telemetryPrefix;
@@ -54,24 +67,24 @@ public class Intake {
     public boolean antijamEnabled = false;
 
     public Intake(String telemetryPrefix,
-                  Telemetry telemetry,
-                  MotorEx motor,
-                  ServoEx gate,
-                  Ramp primaryRamp,
-                  Ramp secondaryRamp,
-                  double inPower,
-                  double reducedInPower,
-                  double outPower,
-                  double storePower,
-                  int fullThreshold,
-                  double gateOpenPosition,
-                  double gateClosedPosition,
-                  double jamVelocity,
-                  double jamTime,
-                  double jamReversePower,
-                  double jamReverseTime,
-                  double stallVelocity,
-                  double stallTime) {
+            Telemetry telemetry,
+            MotorEx motor,
+            ServoEx gate,
+            Ramp primaryRamp,
+            Ramp secondaryRamp,
+            double inPower,
+            double reducedInPower,
+            double outPower,
+            double storePower,
+            int fullThreshold,
+            double gateOpenPosition,
+            double gateClosedPosition,
+            double jamVelocity,
+            double jamTime,
+            double jamReversePower,
+            double jamReverseTime,
+            double stallVelocity,
+            double stallTime) {
         this.telemetryPrefix = telemetryPrefix;
         this.telemetry = telemetry;
         this.motor = motor;

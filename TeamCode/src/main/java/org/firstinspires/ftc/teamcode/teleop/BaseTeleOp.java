@@ -1,10 +1,10 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
 import com.acmerobotics.dashboard.config.Config;
-
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
 import org.firstinspires.ftc.teamcode.subsystems.BotOpMode;
+
 @Config
 public class BaseTeleOp extends BotOpMode {
     private final boolean isSolo;
