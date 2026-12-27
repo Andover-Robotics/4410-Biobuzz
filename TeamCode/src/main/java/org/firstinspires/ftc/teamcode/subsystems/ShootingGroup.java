@@ -9,16 +9,16 @@ public class ShootingGroup {
     public final Intake intake;
     public final Shooter shooter;
     public final Turret turret;
-    public final RampSensors rampSensors;
+    public final Ramp ramp;
     private final PinpointLocalizer localizer;
 
-    public ShootingGroup(String name, Intake intake, Shooter shooter, Turret turret, RampSensors rampSensors,
+    public ShootingGroup(String name, Intake intake, Shooter shooter, Turret turret, Ramp ramp,
                          PinpointLocalizer localizer) {
         this.name = name;
         this.intake = intake;
         this.shooter = shooter;
         this.turret = turret;
-        this.rampSensors = rampSensors;
+        this.ramp = ramp;
         this.localizer = localizer;
     }
 
@@ -27,7 +27,7 @@ public class ShootingGroup {
         config.putVariable("Intake", dashboard.from(intake));
         config.putVariable("Shooter", dashboard.from(shooter));
         config.putVariable("Turret", dashboard.from(turret));
-        config.putVariable("RampSensors", dashboard.from(rampSensors));
+        config.putVariable("RampSensors", dashboard.from(ramp));
         return config;
     }
 
@@ -39,7 +39,7 @@ public class ShootingGroup {
 
     public void updateTelemetry() {
         intake.updateTelemetry();
-        rampSensors.updateTelemetry();
+        ramp.updateTelemetry();
         turret.updateTelemetry();
         shooter.updateTelemetry();
     }

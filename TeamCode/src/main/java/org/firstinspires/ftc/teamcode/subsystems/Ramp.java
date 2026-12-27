@@ -8,7 +8,7 @@ import org.firstinspires.ftc.teamcode.subsystems.DashboardConfig.Tunable;
 
 import java.util.Optional;
 
-public class RampSensors {
+public class Ramp {
     public static class BreakBeam {
         private final DigitalChannel channel;
         private final BooleanDebouncer debouncer = new BooleanDebouncer();
@@ -40,7 +40,7 @@ public class RampSensors {
     @Tunable private double blockedDebounceTime;
     @Tunable private double clearDebounceTime;
 
-    public RampSensors(
+    public Ramp(
             String telemetryPrefix,
             Telemetry telemetry,
             double blockedDebounceTime,

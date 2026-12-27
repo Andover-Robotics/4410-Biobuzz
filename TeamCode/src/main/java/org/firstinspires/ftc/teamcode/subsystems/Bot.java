@@ -5,7 +5,6 @@ import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.Vector2d;
 
-import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
@@ -17,7 +16,6 @@ import com.seattlesolvers.solverslib.util.InterpLUT;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.auto.config.MecanumDrive;
 import org.firstinspires.ftc.teamcode.auto.config.PinpointLocalizer;
-import org.firstinspires.ftc.teamcode.subsystems.sensors.Limelight;
 
 public class Bot {
     public final HardwareMap hardwareMap;
@@ -29,7 +27,6 @@ public class Bot {
     public final ShootingGroup pollen;
     public final ShootingGroup nectar;
     public final WXYZ wxyz;
-    public Limelight limelight = null;
 
     public Bot(HardwareMap hardwareMap, Telemetry telemetry) {
         this.hardwareMap = hardwareMap;
@@ -39,7 +36,7 @@ public class Bot {
         drive = new MecanumDrive(hardwareMap, localizer);
         voltageSensor = hardwareMap.voltageSensor.iterator().next();
 
-        RampSensors pollenRampSensors = new RampSensors(
+        Ramp pollenRamp = new Ramp(
                 "Pollen",
                 telemetry,
                 20,
@@ -49,7 +46,7 @@ public class Bot {
                 hardwareMap.get(DigitalChannel.class, "pbb3"),
                 hardwareMap.get(DigitalChannel.class, "pbb4"));
 
-        RampSensors nectarRampSensors = new RampSensors(
+        Ramp nectarRamp = new Ramp(
                 "Nectar",
                 telemetry,
                 20,
@@ -65,8 +62,8 @@ public class Bot {
                 telemetry,
                 pollenIntakeMotor,
                 new ServoEx(hardwareMap, "gate"),
-                pollenRampSensors,
-                nectarRampSensors,
+                pollenRamp,
+                nectarRamp,
                 1,
                 0.5,
                 -0.5,
@@ -130,7 +127,7 @@ public class Bot {
                         .createLUT());
 
         pollen = new ShootingGroup("Pollen", pollenIntake, pollenShooter, pollenTurret,
-                pollenRampSensors, localizer);
+                pollenRamp, localizer);
 
         MotorEx nectarIntakeMotor = new MotorEx(hardwareMap, "intake2", Motor.GoBILDA.RPM_1150);
         nectarIntakeMotor.setInverted(false);
@@ -139,8 +136,8 @@ public class Bot {
                 telemetry,
                 nectarIntakeMotor,
                 new ServoEx(hardwareMap, "nectarGate"),
-                nectarRampSensors,
-                pollenRampSensors,
+                nectarRamp,
+                pollenRamp,
                 1,
                 0.5,
                 -0.5,
@@ -204,7 +201,7 @@ public class Bot {
                         .createLUT());
 
         nectar = new ShootingGroup("Nectar", nectarIntake, nectarShooter, nectarTurret,
-                nectarRampSensors, localizer);
+                nectarRamp, localizer);
 
         wxyz = new WXYZ(new ServoEx(hardwareMap, "wxyz"));
     }
@@ -219,25 +216,15 @@ public class Bot {
     public void init() {
     }
 
-    public void initLimelight() {
-        limelight = new Limelight(
-                telemetry,
-                hardwareMap.get(Limelight3A.class,"limelight"),
-                pollen.turret);
-    }
 
     public void periodic() {
         drive.updatePoseEstimate();
 
-        pollen.rampSensors.periodic();
-        nectar.rampSensors.periodic();
+        pollen.ramp.periodic();
+        nectar.ramp.periodic();
 
         pollen.periodic();
         nectar.periodic();
-
-        if (limelight != null) {
-            limelight.periodic();
-        }
 
         updateTelemetry();
         telemetry.update();
@@ -271,8 +258,5 @@ public class Bot {
 
         pollen.updateTelemetry();
         nectar.updateTelemetry();
-        if (limelight != null) {
-            limelight.updateTelemetry();
-        }
     }
 }

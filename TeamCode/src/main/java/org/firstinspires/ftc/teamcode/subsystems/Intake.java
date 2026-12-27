@@ -32,8 +32,8 @@ public class Intake {
     private final String telemetryPrefix;
     private final MotorEx motor;
     private final ServoEx gate;
-    private final RampSensors primaryRampSensors;
-    private final RampSensors secondaryRampSensors;
+    private final Ramp primaryRamp;
+    private final Ramp secondaryRamp;
     private final BooleanDebouncer jamDebouncer = new BooleanDebouncer();
     private final BooleanDebouncer disconnectedDebouncer = new BooleanDebouncer();
     private final ElapsedTime jamPauseTimer = new ElapsedTime();
@@ -57,8 +57,8 @@ public class Intake {
                   Telemetry telemetry,
                   MotorEx motor,
                   ServoEx gate,
-                  RampSensors primaryRampSensors,
-                  RampSensors secondaryRampSensors,
+                  Ramp primaryRamp,
+                  Ramp secondaryRamp,
                   double inPower,
                   double reducedPower,
                   double outPower,
@@ -76,8 +76,8 @@ public class Intake {
         this.telemetry = telemetry;
         this.motor = motor;
         this.gate = gate;
-        this.primaryRampSensors = primaryRampSensors;
-        this.secondaryRampSensors = secondaryRampSensors;
+        this.primaryRamp = primaryRamp;
+        this.secondaryRamp = secondaryRamp;
         this.inPower = inPower;
         this.reducedPower = reducedPower;
         this.outPower = outPower;
@@ -161,10 +161,10 @@ public class Intake {
     public void periodic() {
         velocity = Math.abs(motor.getVelocity()) / motor.getCPR() * 60;
 
-        int totalRampCount = primaryRampSensors.getCount() + secondaryRampSensors.getCount();
+        int totalRampCount = primaryRamp.getCount() + secondaryRamp.getCount();
 
         boolean atCapacity = totalRampCount >= totalBotCapacity;
-        boolean rampFull = primaryRampSensors.getCount() >= fullThreshold;
+        boolean rampFull = primaryRamp.getCount() >= fullThreshold;
         boolean collecting = state == State.INTAKE && !atCapacity && !rampFull;
 
         disconnectedDebouncer.periodic(collecting && velocity < stallVelocity, stallTime, 0);
