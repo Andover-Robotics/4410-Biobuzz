@@ -8,8 +8,8 @@ import org.firstinspires.ftc.teamcode.subsystems.BotOpMode;
 @Config
 public class BaseTeleOp extends BotOpMode {
     private final boolean isSolo;
-    private GamepadEx gamepad1;
-    private GamepadEx gamepad2;
+    protected GamepadEx gamepad1;
+    protected GamepadEx gamepad2;
 
     public BaseTeleOp(boolean solo) {
         super();

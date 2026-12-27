@@ -5,16 +5,14 @@ import com.acmerobotics.dashboard.config.variable.CustomVariable;
 import org.firstinspires.ftc.teamcode.auto.config.PinpointLocalizer;
 
 public class ShootingGroup {
-    public final String name;
     public final Intake intake;
     public final Shooter shooter;
     public final Turret turret;
     public final Ramp ramp;
     private final PinpointLocalizer localizer;
 
-    public ShootingGroup(String name, Intake intake, Shooter shooter, Turret turret, Ramp ramp,
+    public ShootingGroup(Intake intake, Shooter shooter, Turret turret, Ramp ramp,
             PinpointLocalizer localizer) {
-        this.name = name;
         this.intake = intake;
         this.shooter = shooter;
         this.turret = turret;

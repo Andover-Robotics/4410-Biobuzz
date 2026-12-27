@@ -15,8 +15,28 @@ import com.seattlesolvers.solverslib.util.InterpLUT;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.auto.config.MecanumDrive;
 import org.firstinspires.ftc.teamcode.auto.config.PinpointLocalizer;
+import org.firstinspires.ftc.teamcode.util.ColorUtils.Color;
+
+import java.util.Arrays;
 
 public class Bot {
+    public enum Alliance {
+        RED(Color.RED),
+        BLUE(Color.BLUE);
+
+        private final Color color;
+
+        Alliance(Color color) {
+            this.color = color;
+        }
+
+        public Color getColor() {
+            return color;
+        }
+    }
+
+    public static Alliance alliance = Alliance.RED;
+
     public final HardwareMap hardwareMap;
 
     public final Telemetry telemetry;
@@ -26,6 +46,7 @@ public class Bot {
     public final ShootingGroup pollen;
     public final ShootingGroup nectar;
     public final WXYZ wxyz;
+    public final Display display;
 
     public Bot(HardwareMap hardwareMap, Telemetry telemetry) {
         this.hardwareMap = hardwareMap;
@@ -121,7 +142,7 @@ public class Bot {
                         .add(58, 3170)
                         .createLUT());
 
-        pollen = new ShootingGroup("Pollen", pollenIntake, pollenShooter, pollenTurret,
+        pollen = new ShootingGroup(pollenIntake, pollenShooter, pollenTurret,
                 pollenRamp, localizer);
 
         MotorEx nectarIntakeMotor = new MotorEx(hardwareMap, "intake2", Motor.GoBILDA.RPM_1150);
@@ -195,16 +216,23 @@ public class Bot {
                         .add(58, 3170)
                         .createLUT());
 
-        nectar = new ShootingGroup("Nectar", nectarIntake, nectarShooter, nectarTurret,
+        nectar = new ShootingGroup(nectarIntake, nectarShooter, nectarTurret,
                 nectarRamp, localizer);
 
         wxyz = new WXYZ(new ServoEx(hardwareMap, "wxyz"));
+
+        display = new Display(Arrays.asList(
+                new ServoEx(hardwareMap, "d1"),
+                new ServoEx(hardwareMap, "d2"),
+                new ServoEx(hardwareMap, "d3"),
+                new ServoEx(hardwareMap, "d4")),
+                nectarRamp, pollenRamp, nectarTurret, pollenTurret);
     }
 
     public CustomVariable dashboardConfig(DashboardConfig dashboard) {
         CustomVariable config = new CustomVariable();
-        config.putVariable(pollen.name, pollen.dashboardConfig(dashboard));
-        config.putVariable(nectar.name, nectar.dashboardConfig(dashboard));
+        config.putVariable("Pollen", pollen.dashboardConfig(dashboard));
+        config.putVariable("Nectar", nectar.dashboardConfig(dashboard));
         return config;
     }
 
@@ -220,6 +248,7 @@ public class Bot {
 
         pollen.periodic();
         nectar.periodic();
+        display.periodic();
 
         updateTelemetry();
         telemetry.update();
@@ -235,6 +264,8 @@ public class Bot {
     public void stop() {
         stop(pollen);
         stop(nectar);
+
+        display.clear();
     }
 
     private void stop(ShootingGroup group) {
