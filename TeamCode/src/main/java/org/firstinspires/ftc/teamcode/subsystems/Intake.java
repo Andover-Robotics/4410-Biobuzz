@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.subsystems.DashboardConfig.Tunable;
 import org.firstinspires.ftc.teamcode.util.BooleanDebouncer;
 
 public class Intake {
-    private static final int totalBotCapacity = 4;
+    private static final int TOTAL_BOT_CAPACITY = 4;
 
     @Tunable
     private double inPower;
@@ -176,7 +176,7 @@ public class Intake {
 
         int totalRampCount = primaryRamp.getCount() + secondaryRamp.getCount();
 
-        boolean atCapacity = totalRampCount >= totalBotCapacity;
+        boolean atCapacity = totalRampCount >= TOTAL_BOT_CAPACITY;
         boolean rampFull = primaryRamp.getCount() >= fullThreshold;
         boolean collecting = state == State.INTAKE && !atCapacity && !rampFull;
 

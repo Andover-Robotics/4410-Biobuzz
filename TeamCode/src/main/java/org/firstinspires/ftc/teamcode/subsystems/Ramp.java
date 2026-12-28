@@ -10,8 +10,8 @@ import java.util.Optional;
 
 @Config
 public class Ramp {
-    public static volatile double blockedDebounceTime = 20;
-    public static volatile double clearDebounceTime = 50;
+    public static volatile double BLOCKED_DEBOUNCE_TIME = 20;
+    public static volatile double CLEAR_DEBOUNCE_TIME = 50;
 
     public static class BreakBeam {
         private final DigitalChannel channel;
@@ -26,7 +26,7 @@ public class Ramp {
 
         private void periodic() {
             overriddenState = Optional.empty();
-            debouncer.periodic(!channel.getState(), blockedDebounceTime, clearDebounceTime);
+            debouncer.periodic(!channel.getState(), BLOCKED_DEBOUNCE_TIME, CLEAR_DEBOUNCE_TIME);
         }
 
         private boolean hasPollen() {

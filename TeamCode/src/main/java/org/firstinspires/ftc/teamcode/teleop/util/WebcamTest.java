@@ -34,14 +34,14 @@ public class WebcamTest extends OpMode {
     @Override
     public void loop() {
         if (gamepad1.dpad_left) {
-            Bot.alliance = Bot.Alliance.RED;
+            Bot.ALLIANCE = Bot.Alliance.RED;
         } else if (gamepad1.dpad_right) {
-            Bot.alliance = Bot.Alliance.BLUE;
+            Bot.ALLIANCE = Bot.Alliance.BLUE;
         }
 
         webcam.periodic();
 
-        telemetry.addData("Alliance", Bot.alliance);
+        telemetry.addData("Alliance", Bot.ALLIANCE);
         telemetry.addLine("D-pad left/right: red/blue");
 
         if (!webcam.hasTarget()) {

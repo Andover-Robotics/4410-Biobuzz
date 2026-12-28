@@ -56,7 +56,7 @@ public final class Webcam {
     }
 
     public void periodic() {
-        String alliancePrefix = Bot.alliance.name() + " ";
+        String alliancePrefix = Bot.ALLIANCE.name() + " ";
         AprilTagClusterDetection selected = null;
 
         if (getCameraState() == VisionPortal.CameraState.STREAMING) {

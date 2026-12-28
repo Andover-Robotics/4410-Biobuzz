@@ -49,7 +49,7 @@ public class Display {
         for (int i = 0; i < lights.size(); i++) {
             Color color = Color.NONE;
             if (i < nectarCount) {
-                color = Bot.alliance.getColor();
+                color = Bot.ALLIANCE.getColor();
             } else if (fillPollenSlots || i - nectarCount < pollenCount) {
                 color = Color.YELLOW;
             }

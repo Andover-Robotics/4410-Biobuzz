@@ -5,8 +5,8 @@ import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 @Config
 public class WXYZ {
-    public static volatile double upPosition = 0.75;
-    public static volatile double downPosition = 0.05;
+    public static volatile double UP_POSITION = 0.75;
+    public static volatile double DOWN_POSITION = 0.05;
 
     private final ServoEx servo;
     private boolean up = true;
@@ -16,16 +16,16 @@ public class WXYZ {
     }
 
     public void setPosition(double position) {
-        up = Math.abs(upPosition - position) < 0.05;
+        up = Math.abs(UP_POSITION - position) < 0.05;
         servo.set(position);
     }
 
     public void up() {
-        setPosition(upPosition);
+        setPosition(UP_POSITION);
     }
 
     public void down() {
-        setPosition(downPosition);
+        setPosition(DOWN_POSITION);
     }
 
     public void toggle() {

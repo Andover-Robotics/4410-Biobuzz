@@ -35,7 +35,7 @@ public class Bot {
         }
     }
 
-    public static Alliance alliance = Alliance.RED;
+    public static Alliance ALLIANCE = Alliance.RED;
 
     public final HardwareMap hardwareMap;
 

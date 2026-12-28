@@ -14,7 +14,7 @@ import java.util.Map;
 @TeleOp(name = "Simple Servo Test", group = "Utility")
 @Config
 public class SimpleServoTest extends OpMode {
-    public static double STEP_POSITION = 0.01;
+    public static volatile double STEP_POSITION = 0.01;
 
     private GamepadEx gamepad1;
     private ServoEx servo;
