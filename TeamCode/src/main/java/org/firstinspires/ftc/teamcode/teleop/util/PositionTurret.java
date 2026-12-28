@@ -33,14 +33,20 @@ public class PositionTurret extends OpMode {
     }
 
     @Override
-    public void loop() {
-        gamepad1.readButtons();
-
+    public void init_loop() {
         if (gamepad1.wasJustPressed(Button.DPAD_LEFT)) {
             pollenSelected = true;
         } else if (gamepad1.wasJustPressed(Button.DPAD_RIGHT)) {
             pollenSelected = false;
         }
+
+        telemetry.addData("Selected turret", pollenSelected ? "Pollen" : "Nectar");
+        telemetry.addLine("D-pad left/right: Pollen/Nectar");
+    }
+
+    @Override
+    public void loop() {
+        gamepad1.readButtons();
 
         ServoEx[] selectedServos = pollenSelected ? pollenServos : nectarServos;
 
@@ -63,7 +69,6 @@ public class PositionTurret extends OpMode {
 
         telemetry.addData("Selected turret", pollenSelected ? "Pollen" : "Nectar");
         telemetry.addData("Servo position", "%.3f", position);
-        telemetry.addLine("D-pad left/right: pollen/nectar");
         telemetry.addLine("D-pad up/down: adjust servo position");
         telemetry.update();
     }

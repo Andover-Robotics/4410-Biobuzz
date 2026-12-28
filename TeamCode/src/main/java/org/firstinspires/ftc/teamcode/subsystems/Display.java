@@ -20,7 +20,7 @@ public class Display {
     private boolean judgingMode;
 
     public Display(List<ServoEx> lights, Ramp nectarRamp, Ramp pollenRamp,
-                   Turret nectarTurret, Turret pollenTurret) {
+            Turret nectarTurret, Turret pollenTurret) {
         this.lights = lights;
         this.nectarRamp = nectarRamp;
         this.pollenRamp = pollenRamp;
