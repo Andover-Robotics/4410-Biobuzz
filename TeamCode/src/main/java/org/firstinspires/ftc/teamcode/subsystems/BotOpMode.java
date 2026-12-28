@@ -48,6 +48,7 @@ public class BotOpMode extends OpMode {
         telemetry = new MultipleTelemetry(telemetry, dashboard.getTelemetry());
 
         bot = new Bot(hardwareMap, telemetry);
+
         dashboardConfig = new DashboardConfig();
         liveDashboardConfig = bot.dashboardConfig(dashboardConfig);
         dashboard.withConfigRoot(root -> {
@@ -87,24 +88,21 @@ public class BotOpMode extends OpMode {
     @Override
     public void stop() {
         actions.clear();
-        if (bot != null) {
-            try {
-                bot.stop();
-            } finally {
-                saveDashboardValues();
-            }
+
+        try {
+            bot.stop();
+        } finally {
+            saveDashboardValues();
         }
     }
 
     private void saveDashboardValues() {
-        if (liveDashboardConfig == null) {
-            return;
-        }
         FtcDashboard.getInstance().withConfigRoot(root -> {
             if (root.getVariable(DASHBOARD_CATEGORY) == liveDashboardConfig) {
                 root.putVariable(DASHBOARD_CATEGORY, DashboardConfig.copyValues(liveDashboardConfig));
             }
         });
+
         liveDashboardConfig = null;
     }
 }
