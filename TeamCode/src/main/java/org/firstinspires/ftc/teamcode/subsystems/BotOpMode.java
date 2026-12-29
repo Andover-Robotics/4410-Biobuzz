@@ -8,6 +8,8 @@ import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
+import org.firstinspires.ftc.teamcode.auto.config.Localizer;
+import org.firstinspires.ftc.teamcode.auto.config.PinpointLocalizer;
 import org.firstinspires.ftc.teamcode.teleop.BaseTeleOp;
 
 import java.util.ArrayList;
@@ -16,6 +18,10 @@ import java.util.List;
 
 public class BotOpMode extends OpMode {
     private static final String DASHBOARD_CATEGORY = "Bot";
+
+    private static final double FIELD_HALF_WIDTH_IN = 141.5 / 2;
+    private static final double CENTER_TO_INTAKE_IN = (175.0 + 65.0) / 25.4;
+    private static final double CENTER_TO_SIDE_IN = 174.0 / 25.4;
 
     public Bot bot;
     private final List<Action> actions = new ArrayList<>();
@@ -28,17 +34,22 @@ public class BotOpMode extends OpMode {
         RIGHT
     }
 
-    public void resetToCorner(boolean heading, BaseTeleOp.Side side) {
+    public static void resetToCorner(Localizer localizer, boolean heading, Side side) {
         if (side == BaseTeleOp.Side.NONE) {
             return;
         }
 
-        double cornerX = 141.5 / 2 - (13.780 / 2 + 2.559);
-        Pose2d corner = new Pose2d(side == BaseTeleOp.Side.RIGHT ? cornerX : -cornerX, 13.710 / 2 - 141.5 / 2,
+        double cornerX = FIELD_HALF_WIDTH_IN - CENTER_TO_INTAKE_IN;
+        double cornerY = -FIELD_HALF_WIDTH_IN + CENTER_TO_SIDE_IN;
+        Pose2d corner = new Pose2d(side == BaseTeleOp.Side.RIGHT ? cornerX : -cornerX, cornerY,
                 side == BaseTeleOp.Side.RIGHT ? 0 : Math.PI);
-        bot.drive.localizer.setPose(
-                heading ? corner : new Pose2d(corner.position, bot.drive.localizer.getPose().heading));
-        bot.drive.localizer.update();
+
+        localizer.setPose(heading ? corner : new Pose2d(corner.position, localizer.getPose().heading));
+        localizer.update();
+    }
+
+    public void resetToCorner(boolean heading, Side side) {
+        resetToCorner(bot.drive.localizer, heading, side);
     }
 
     @Override

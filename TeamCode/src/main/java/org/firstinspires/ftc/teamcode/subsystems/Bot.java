@@ -4,6 +4,7 @@ import com.acmerobotics.dashboard.config.variable.CustomVariable;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.Vector2d;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
@@ -42,6 +43,7 @@ public class Bot {
     public final Telemetry telemetry;
 
     public final MecanumDrive drive;
+    public final Limelight limelight;
     public final VoltageSensor voltageSensor;
     public final ShootingGroup pollen;
     public final ShootingGroup nectar;
@@ -54,6 +56,7 @@ public class Bot {
 
         PinpointLocalizer localizer = new PinpointLocalizer(hardwareMap);
         drive = new MecanumDrive(hardwareMap, localizer);
+        limelight = new Limelight(hardwareMap.get(Limelight3A.class, "limelight"), localizer, telemetry);
         voltageSensor = hardwareMap.voltageSensor.iterator().next();
 
         Ramp pollenRamp = new Ramp(
@@ -237,8 +240,8 @@ public class Bot {
     }
 
     public void init() {
+        limelight.start();
     }
-
 
     public void periodic() {
         drive.updatePoseEstimate();
@@ -262,6 +265,7 @@ public class Bot {
     }
 
     public void stop() {
+        limelight.stop();
         stop(pollen);
         stop(nectar);
 
@@ -281,6 +285,7 @@ public class Bot {
         telemetry.addData("Bot/X", pose.position.x);
         telemetry.addData("Bot/Y", pose.position.y);
         telemetry.addData("Bot/Heading", Math.toDegrees(pose.heading.toDouble()));
+        limelight.updateTelemetry();
 
         pollen.updateTelemetry();
         nectar.updateTelemetry();

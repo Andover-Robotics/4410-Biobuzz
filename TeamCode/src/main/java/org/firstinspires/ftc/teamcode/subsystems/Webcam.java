@@ -19,10 +19,10 @@ import java.util.concurrent.TimeUnit;
 
 @Config
 public final class Webcam {
-    public static volatile double PITCH = Math.toRadians(31.233);
+    public static volatile double CAMERA_PITCH_DEG = 31.233;
 
-    public static volatile double EXPOSURE = 1000.0 / 120.0;
-    public static volatile double GAIN = 1;
+    public static volatile double CAMERA_EXPOSURE = 1000.0 / 120.0;
+    public static volatile double CAMERA_GAIN = 1;
     public static volatile double INVISIBLE_MAX_TIME = 200;
 
     private final AprilTagProcessor processor;
@@ -66,10 +66,12 @@ public final class Webcam {
 
                 if (exposureControl != null && (exposureControl.getMode() == ExposureControl.Mode.Manual
                         || exposureControl.setMode(ExposureControl.Mode.Manual))) {
-                    exposureControl.setExposure(Math.round(EXPOSURE * 1000), TimeUnit.MICROSECONDS);
+                    exposureControl.setExposure((int) (CAMERA_EXPOSURE * 1000), TimeUnit.MICROSECONDS);
 
                     if (gainControl != null) {
-                        gainControl.setGain((int) Math.round(gainControl.getMinGain() + GAIN * gainControl.getMaxGain()));
+                        gainControl.setGain(
+                                (int) Math.round(gainControl.getMinGain() + CAMERA_GAIN * (gainControl.getMaxGain()
+                                        - gainControl.getMinGain())));
                     }
                 }
 
@@ -105,7 +107,8 @@ public final class Webcam {
             double forward = getRange() * Math.cos(Math.toRadians(getTx()));
             double up = forward * Math.tan(Math.toRadians(getTy()));
 
-            height = forward * Math.sin(PITCH) + up * Math.cos(PITCH);
+            double pitch = Math.toRadians(CAMERA_PITCH_DEG);
+            height = forward * Math.sin(pitch) + up * Math.cos(pitch);
 
             invisibleTimer.reset();
         } else {
